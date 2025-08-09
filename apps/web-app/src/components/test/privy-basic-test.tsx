@@ -1,12 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { usePrivy, useWallets } from '@privy-io/react-auth';
 import { logger } from '@/lib/core/logger/logger-utils';
+import { getPrivyTestCredentials, hasTestCredentials, copyCredential } from '@/lib/test/privy-test-credentials';
 
 export const PrivyBasicTest: React.FC = () => {
   const { ready, authenticated, user, login, logout } = usePrivy();
   const { wallets } = useWallets();
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+  
+  // Get test credentials if available
+  const testCredentials = getPrivyTestCredentials();
+  const showTestCredentials = hasTestCredentials();
 
   // Find the embedded wallet
   const embeddedWallet = wallets.find(
@@ -43,8 +49,66 @@ export const PrivyBasicTest: React.FC = () => {
     );
   }
 
+  const handleCopyCredential = async (field: 'email' | 'phone' | 'otp') => {
+    try {
+      await copyCredential(field);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch (error) {
+      logger.error('Failed to copy credential:', error);
+    }
+  };
+
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
+      {/* Test Credentials Section */}
+      {showTestCredentials && testCredentials && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h3 className="font-semibold text-blue-900 mb-3">🧪 Test Account Available</h3>
+          <p className="text-sm text-blue-700 mb-3">
+            Use these credentials to test authentication without real accounts:
+          </p>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between bg-white rounded px-3 py-2">
+              <span className="text-sm">
+                <strong>Email:</strong> {testCredentials.email}
+              </span>
+              <button
+                onClick={() => handleCopyCredential('email')}
+                className="text-xs px-2 py-1 bg-blue-100 hover:bg-blue-200 rounded transition-colors"
+              >
+                {copiedField === 'email' ? '✓ Copied' : 'Copy'}
+              </button>
+            </div>
+            <div className="flex items-center justify-between bg-white rounded px-3 py-2">
+              <span className="text-sm">
+                <strong>Phone:</strong> {testCredentials.phone}
+              </span>
+              <button
+                onClick={() => handleCopyCredential('phone')}
+                className="text-xs px-2 py-1 bg-blue-100 hover:bg-blue-200 rounded transition-colors"
+              >
+                {copiedField === 'phone' ? '✓ Copied' : 'Copy'}
+              </button>
+            </div>
+            <div className="flex items-center justify-between bg-white rounded px-3 py-2">
+              <span className="text-sm">
+                <strong>OTP Code:</strong> {testCredentials.otp}
+              </span>
+              <button
+                onClick={() => handleCopyCredential('otp')}
+                className="text-xs px-2 py-1 bg-blue-100 hover:bg-blue-200 rounded transition-colors"
+              >
+                {copiedField === 'otp' ? '✓ Copied' : 'Copy'}
+              </button>
+            </div>
+          </div>
+          <p className="text-xs text-blue-600 mt-3">
+            💡 These credentials only work in development/sandbox mode
+          </p>
+        </div>
+      )}
+
       <div className="bg-white rounded-lg shadow-md p-6">
         <h2 className="text-2xl font-bold mb-4">Privy Authentication Test</h2>
         

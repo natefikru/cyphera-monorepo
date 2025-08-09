@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePrivySmartAccount } from '@/hooks/privy/use-privy-smart-account';
 import { NetworkSwitcher } from '@/components/wallet/network-switcher';
-import { WalletDashboard } from '@/components/wallet/wallet-dashboard';
+import { PrivyFaucet } from '@/components/test/privy-faucet';
 import { logger } from '@/lib/core/logger/logger-utils';
 
 // Helper function to get explorer URL based on chain ID
@@ -158,9 +158,6 @@ export const PrivySmartAccountTest: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      {/* Wallet Dashboard */}
-      <WalletDashboard />
-      
       {/* Technical Testing Panel */}
       <div className="bg-white rounded-lg shadow-md p-6">
         <h2 className="text-2xl font-bold mb-4">Technical Testing & Debugging</h2>
@@ -290,6 +287,9 @@ export const PrivySmartAccountTest: React.FC = () => {
         )}
       </div>
 
+      {/* Faucet Section */}
+      <PrivyFaucet />
+      
       {/* Info Section */}
       <div className="mt-6 p-4 bg-blue-50 rounded-lg">
         <h4 className="font-semibold text-blue-900 mb-2">ℹ️ How This Works:</h4>

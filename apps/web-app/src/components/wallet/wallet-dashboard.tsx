@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePrivySmartAccount } from '@/hooks/privy/use-privy-smart-account';
 import { WalletBalance } from './wallet-balance';
-import { TransactionHistory } from './transaction-history';
 import { SendTransaction } from './send-transaction';
 import { NetworkSwitcher } from './network-switcher';
 
@@ -12,7 +11,7 @@ interface WalletDashboardProps {
   className?: string;
 }
 
-type ActiveTab = 'overview' | 'send' | 'history';
+type ActiveTab = 'overview' | 'send';
 
 export const WalletDashboard: React.FC<WalletDashboardProps> = ({ className = '' }) => {
   const { authenticated } = usePrivy();
@@ -41,8 +40,8 @@ export const WalletDashboard: React.FC<WalletDashboardProps> = ({ className = ''
   };
 
   const handleTransactionSent = (hash: string) => {
-    // Switch to history tab to show the new transaction
-    setActiveTab('history');
+    // Could show a success notification or switch back to overview
+    setActiveTab('overview');
   };
 
   if (!authenticated) {
@@ -112,7 +111,6 @@ export const WalletDashboard: React.FC<WalletDashboardProps> = ({ className = ''
           {[
             { id: 'overview', label: 'Overview', icon: '📊' },
             { id: 'send', label: 'Send', icon: '💸' },
-            { id: 'history', label: 'History', icon: '📋' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -162,41 +160,21 @@ export const WalletDashboard: React.FC<WalletDashboardProps> = ({ className = ''
                 </div>
               </button>
 
-              <button
-                onClick={() => setActiveTab('history')}
-                disabled={!smartAccountReady}
-                className={`p-4 border rounded-lg text-left transition-colors ${
-                  !smartAccountReady
-                    ? 'border-gray-200 text-gray-400 cursor-not-allowed'
-                    : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
-                }`}
+              <div
+                className="p-4 border rounded-lg border-gray-200 bg-gray-50"
               >
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
-                    📋
+                  <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600">
+                    🚀
                   </div>
                   <div>
-                    <h3 className="font-medium">Transaction History</h3>
+                    <h3 className="font-medium">Gasless Transactions</h3>
                     <p className="text-sm text-gray-600">
-                      View your recent transactions
+                      All transactions are sponsored - no gas fees!
                     </p>
                   </div>
                 </div>
-              </button>
-            </div>
-
-            {/* Recent Transactions Preview */}
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold">Recent Transactions</h3>
-                <button
-                  onClick={() => setActiveTab('history')}
-                  className="text-blue-600 hover:text-blue-800 text-sm"
-                >
-                  View All →
-                </button>
               </div>
-              <TransactionHistory limit={3} />
             </div>
           </div>
         )}
@@ -205,10 +183,6 @@ export const WalletDashboard: React.FC<WalletDashboardProps> = ({ className = ''
           <SendTransaction 
             onTransactionSent={handleTransactionSent}
           />
-        )}
-
-        {activeTab === 'history' && (
-          <TransactionHistory limit={20} />
         )}
       </div>
 
