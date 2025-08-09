@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 
@@ -16,7 +17,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/pkg/errors"
 )
 
 // AccountHandler handles account-related operations
@@ -265,11 +265,11 @@ func (h *AccountHandler) createWalletsForActiveNetworks(ctx *gin.Context, worksp
 		IsActive: pgtype.Bool{Bool: true, Valid: true},
 	})
 	if err != nil {
-		return errors.Wrap(err, "failed to fetch active networks")
+		return fmt.Errorf("failed to fetch active networks: %w", err)
 	}
 
 	if len(networks) == 0 {
-		return errors.New("no active networks found")
+		return fmt.Errorf("no active networks found")
 	}
 
 	// Create wallet entry for each active network
@@ -279,7 +279,7 @@ func (h *AccountHandler) createWalletsForActiveNetworks(ctx *gin.Context, worksp
 		if walletData.Metadata != nil {
 			walletMetadata, err = json.Marshal(walletData.Metadata)
 			if err != nil {
-				return errors.Wrap(err, "failed to marshal wallet metadata")
+				return fmt.Errorf("failed to marshal wallet metadata: %w", err)
 			}
 		} else {
 			walletMetadata = []byte("{}")
@@ -308,7 +308,7 @@ func (h *AccountHandler) createWalletsForActiveNetworks(ctx *gin.Context, worksp
 			Metadata:      walletMetadata,
 		})
 		if err != nil {
-			return errors.Wrapf(err, "failed to create wallet for network %s (chain_id: %d)", network.Name, network.ChainID)
+			return fmt.Errorf("failed to create wallet for network %s (chain_id: %d): %w", network.Name, network.ChainID, err)
 		}
 	}
 

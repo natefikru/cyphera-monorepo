@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import type { NetworkWithTokensResponse } from '@/types/network';
 import dynamic from 'next/dynamic';
 
@@ -36,6 +37,7 @@ const CreateCircleWalletDialog = dynamic(
   }
 );
 
+
 // Dynamically import lucide icons
 const Plus = dynamic(
   () => import('lucide-react').then((mod) => ({ default: mod.Plus })),
@@ -60,6 +62,8 @@ const WalletIcon = dynamic(
     ssr: false,
   }
 );
+
+// Removed - using navigation instead of dialog for Coinbase wallet creation
 
 // Define props interface
 interface WalletActionsProps {
@@ -129,6 +133,18 @@ export function WalletActions({ networks }: WalletActionsProps) {
             </Suspense>
             Create Circle Wallet
           </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              router.push('/merchants/wallets/create-coinbase');
+              setIsOpen(false);
+            }}
+            className="flex items-center cursor-pointer"
+          >
+            <Suspense fallback={<div className="mr-2 h-4 w-4 bg-muted animate-pulse rounded" />}>
+              <WalletIcon className="mr-2 h-4 w-4" />
+            </Suspense>
+            Create Coinbase Wallet
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -152,6 +168,7 @@ export function WalletActions({ networks }: WalletActionsProps) {
           />
         </Suspense>
       )}
+
     </div>
   );
 }
