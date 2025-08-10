@@ -80,7 +80,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
               },
             }),
             // Set default chain to first available network
-            defaultChainId: `0x${Array.from(networkConfigs.keys())[0]?.toString(16) || '1'}`,
+            // defaultChainId: `0x${Array.from(networkConfigs.keys())[0]?.toString(16) || '1'}`,
             // Configure UI to prioritize non-MetaMask login methods for seamless signing
             uiConfig: {
               appName: 'Cyphera',

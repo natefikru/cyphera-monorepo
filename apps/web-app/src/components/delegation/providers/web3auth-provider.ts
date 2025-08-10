@@ -30,7 +30,6 @@ export function useWeb3AuthSmartAccountProvider(): SmartAccountProvider {
 
   return {
     type: 'web3auth',
-    
     // State
     isConnected: isAuthenticated,
     isAuthenticated,
