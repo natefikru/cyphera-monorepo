@@ -77,7 +77,13 @@ export async function fetchNetworks(forceRefresh = false): Promise<NetworkWithTo
     }
 
     const data = await response.json();
-    const networks = data.data || [];
+    console.log('🔍 [dynamic-networks] Raw API response:', data);
+    
+    // Handle both nested and direct array responses
+    const networks = Array.isArray(data) ? data : (data.data || []);
+    console.log('🔍 [dynamic-networks] Extracted networks:', networks);
+    console.log('🔍 [dynamic-networks] Networks count:', networks.length);
+    
     networkDataCache = networks;
     cacheTimestamp = now;
 

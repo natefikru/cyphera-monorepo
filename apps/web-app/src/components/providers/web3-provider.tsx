@@ -40,6 +40,13 @@ export function Web3Provider({ children }: Web3ProviderProps) {
         const networkConfigs = await getAllNetworkConfigs();
 
         // Build Web3Auth account abstraction configuration
+        // Log all available networks
+        console.log('🔍 [web3-provider] All network configs:', Array.from(networkConfigs.entries()).map(([id, config]) => ({
+          chainId: id,
+          name: config.chain.name,
+          isPimlicoSupported: config.isPimlicoSupported
+        })));
+
         const accountAbstractionChains = pimlicoApiKey
           ? Array.from(networkConfigs.values())
               .filter((config) => {
@@ -61,10 +68,36 @@ export function Web3Provider({ children }: Web3ProviderProps) {
               })
           : [];
 
+        console.log('🔍 [web3-provider] Account abstraction chains:', accountAbstractionChains);
+        
         logger.log('🔍 Account Abstraction configuration:', {
           pimlicoApiKeySet: !!pimlicoApiKey,
           supportedChains: accountAbstractionChains.map(c => parseInt(c.chainId, 16)),
           totalNetworks: networkConfigs.size,
+        });
+
+        // Get the first network to use as default
+        const firstNetwork = Array.from(networkConfigs.values())[0];
+        const defaultChainId = firstNetwork ? `0x${firstNetwork.chain.id.toString(16)}` : undefined;
+        
+        // Build chains array for Web3Auth from our network configs
+        const chains = Array.from(networkConfigs.values()).map(config => ({
+          chainNamespace: "eip155" as const,
+          chainId: `0x${config.chain.id.toString(16)}`,
+          rpcTarget: config.rpcUrl,
+          displayName: config.chain.name,
+          blockExplorerUrl: config.chain.blockExplorers?.default?.url || "",
+          ticker: config.chain.nativeCurrency?.symbol || "ETH",
+          tickerName: config.chain.nativeCurrency?.name || "Ether",
+          decimals: config.chain.nativeCurrency?.decimals || 18,
+          logo: config.logoUrl || "https://images.web3auth.io/eth-logo.svg", // Use network logo or default ETH logo
+        }));
+        
+        console.log('🔍 [web3-provider] Setting Web3Auth configuration:', {
+          defaultChainId,
+          defaultChainName: firstNetwork?.chain.name,
+          totalChains: chains.length,
+          chains: chains.map(c => ({ chainId: c.chainId, name: c.displayName }))
         });
 
         // Create Web3Auth configuration
@@ -73,14 +106,16 @@ export function Web3Provider({ children }: Web3ProviderProps) {
             clientId,
             web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
             ssr: false,
+            // Set defaultChainId to ensure the RPC provider starts with the correct chain
+            ...(defaultChainId && { defaultChainId }),
+            // Provide all available chains configuration
+            ...(chains.length > 0 && { chains }),
             // Add account abstraction configuration if we have chains
             ...(accountAbstractionChains.length > 0 && {
               accountAbstractionConfig: {
                 chains: accountAbstractionChains,
               },
             }),
-            // Set default chain to first available network
-            // defaultChainId: `0x${Array.from(networkConfigs.keys())[0]?.toString(16) || '1'}`,
             // Configure UI to prioritize non-MetaMask login methods for seamless signing
             uiConfig: {
               appName: 'Cyphera',
@@ -122,7 +157,6 @@ export function Web3Provider({ children }: Web3ProviderProps) {
             clientId,
             web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
             ssr: false,
-            defaultChainId: '0x1', // Ethereum mainnet as fallback
           },
         };
 

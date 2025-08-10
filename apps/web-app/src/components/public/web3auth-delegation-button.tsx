@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { type Address, formatUnits } from 'viem';
 import { useWeb3AuthSmartAccount } from '@/hooks/auth';
 import { useWeb3AuthInitialization } from '@/hooks/auth';
-import { useWeb3Auth, useSwitchChain } from '@web3auth/modal/react';
+import { useWeb3Auth } from '@web3auth/modal/react';
 import { formatDelegation } from '@/lib/web3/utils/delegation';
 import { MetaMaskSmartAccount } from '@metamask/delegation-toolkit';
 import { createAndSignDelegation } from '@cyphera/delegation';
@@ -106,14 +106,10 @@ export function Web3AuthDelegationButton({
     deploymentSupported,
     checkDeploymentStatus,
     deploySmartAccount,
-    refreshNetworkState,
   } = useWeb3AuthSmartAccount();
 
   // Get Web3Auth instance to access the underlying smart account
   const { web3Auth } = useWeb3Auth();
-  
-  // Use Web3Auth's chain switching hook
-  const { switchChain, loading: isSwitchingChain, error: switchChainError } = useSwitchChain();
 
   // Get current network context
   const currentNetwork = useNetworkStore((state) => state.currentNetwork);
@@ -130,7 +126,7 @@ export function Web3AuthDelegationButton({
   const [transactionHash, setTransactionHash] = useState<string | null>(null);
   const [networkInfo, setNetworkInfo] = useState<NetworkWithTokensResponse | null>(null);
   const [status, setStatus] = useState<
-    'idle' | 'checking' | 'deploying' | 'signing' | 'subscribing' | 'switching-network'
+    'idle' | 'checking' | 'deploying' | 'signing' | 'subscribing'
   >('idle');
   const [subscriptionInfo, setSubscriptionInfo] = useState<{
     id: string;
@@ -147,21 +143,6 @@ export function Web3AuthDelegationButton({
   } | null>(null);
 
   useEffect(() => setMounted(true), []);
-  
-  // Handle switch chain errors
-  useEffect(() => {
-    if (switchChainError) {
-      logger.error('❌ Switch chain error:', switchChainError);
-      toast({
-        title: 'Network Switch Error',
-        description: switchChainError.message || 'Failed to switch network. Please try again.',
-        variant: 'destructive',
-      });
-    }
-  }, [switchChainError, toast]);
-
-  // Note: Auto-switch is now handled at the page level by useWeb3AuthAutoNetwork hook
-  // This ensures network is ready before any component interaction
 
   async function handleCreateDelegation() {
     if (status !== 'idle') {
@@ -217,17 +198,12 @@ export function Web3AuthDelegationButton({
     setShowConfirmationDialog(false);
 
     try {
-      // Step 0: Ensure we're on the correct network
+      // Verify we're on the correct network (but don't switch)
       if (networkName && web3Auth?.provider) {
-        setStatus('switching-network');
-        logger.log('🔍 Checking network compatibility...');
+        logger.log('🔍 Verifying network...');
 
         const requiredChainId = await getChainIdFromNetworkName(networkName);
         if (requiredChainId) {
-          // Add a longer delay to ensure Web3Auth provider is fully stabilized
-          logger.log('⏳ Allowing provider to stabilize before network operations...');
-          await new Promise((resolve) => setTimeout(resolve, 1500));
-
           // Get current chain ID
           let currentChainIdDecimal: number;
           try {
@@ -237,116 +213,37 @@ export function Web3AuthDelegationButton({
             currentChainIdDecimal = parseInt(currentChainId, 16);
           } catch (error) {
             logger.error('❌ Failed to get current chain ID:', { error });
-            // Default to mainnet if we can't get the chain ID
-            currentChainIdDecimal = 1;
+            toast({
+              title: 'Network Error',
+              description: 'Could not verify network. Please check your wallet connection.',
+              variant: 'destructive',
+            });
+            setStatus('idle');
+            return;
           }
 
-          logger.log('🔍 Network check:', {
+          logger.log('🔍 Network verification:', {
             networkName,
             requiredChainId,
             currentChainId: currentChainIdDecimal,
-            needsSwitch: currentChainIdDecimal !== requiredChainId,
+            match: currentChainIdDecimal === requiredChainId,
           });
 
           if (currentChainIdDecimal !== requiredChainId) {
-            logger.log(`🔄 Switching from chain ${currentChainIdDecimal} to ${requiredChainId}`);
-
-            try {
-              const hexChainId = `0x${requiredChainId.toString(16)}`;
-              await switchChain(hexChainId);
-
-              toast({
-                title: 'Switching Network',
-                description: `Switching to ${networkName}...`,
-              });
-
-              // Poll for network change confirmation with exponential backoff
-              let retries = 0;
-              const maxRetries = 20; // More retries for better reliability
-              let verifiedChainId = currentChainIdDecimal;
-              let lastError = null;
-              
-              while (verifiedChainId !== requiredChainId && retries < maxRetries) {
-                // Wait with exponential backoff: 100ms, 200ms, 400ms, etc., capped at 2s
-                const delay = Math.min(100 * Math.pow(1.5, retries), 2000);
-                await new Promise(resolve => setTimeout(resolve, delay));
-                
-                try {
-                  const checkChainId = (await (web3Auth.provider as Web3AuthProvider).request({
-                    method: 'eth_chainId',
-                  })) as string;
-                  verifiedChainId = parseInt(checkChainId, 16);
-                  
-                  logger.log(`🔄 Network check attempt ${retries + 1}/${maxRetries}:`, {
-                    verifiedChainId,
-                    requiredChainId,
-                    match: verifiedChainId === requiredChainId,
-                    delay
-                  });
-                  
-                  lastError = null; // Clear error if check succeeded
-                } catch (checkError) {
-                  lastError = checkError;
-                  logger.warn(`Failed to check chain ID (attempt ${retries + 1}):`, checkError as Record<string, unknown>);
-                }
-                
-                retries++;
-              }
-              
-              if (verifiedChainId !== requiredChainId) {
-                const errorMsg = lastError 
-                  ? `Network switch failed after ${retries} attempts. Last error: ${lastError}`
-                  : `Failed to switch to required network after ${retries} attempts. Still on chain ${verifiedChainId}`;
-                throw new Error(errorMsg);
-              }
-              
-              logger.log('✅ Network switch verified successfully');
-              
-              toast({
-                title: 'Network Switched',
-                description: `Successfully switched to ${networkName}`,
-              });
-              
-              // Refresh the smart account hook's network state
-              await refreshNetworkState();
-              logger.log('✅ Smart account network state refreshed');
-              
-              // Additional delay to ensure all state is synchronized
-              await new Promise(resolve => setTimeout(resolve, 1000));
-            } catch (switchError) {
-              logger.error('❌ Failed to switch network:', { error: switchError });
-              toast({
-                title: 'Network Switch Failed',
-                description: `Please manually switch to ${networkName} in your wallet and try again.`,
-                variant: 'destructive',
-              });
-              setStatus('idle');
-              return;
-            }
-          } else {
-            logger.log('✅ Already on correct network');
-          }
-        }
-      }
-
-      // Final network verification before deployment
-      if (networkName && web3Auth?.provider) {
-        const requiredChainId = await getChainIdFromNetworkName(networkName);
-        if (requiredChainId) {
-          const finalChainId = (await (web3Auth.provider as Web3AuthProvider).request({
-            method: 'eth_chainId',
-          })) as string;
-          const finalChainIdDecimal = parseInt(finalChainId, 16);
-          
-          if (finalChainIdDecimal !== requiredChainId) {
-            logger.error('❌ Network state inconsistent after switch:', {
+            logger.error('❌ Wrong network detected:', {
               expected: requiredChainId,
-              actual: finalChainIdDecimal
+              actual: currentChainIdDecimal
             });
-            throw new Error(`Network mismatch: Expected chain ${requiredChainId} but on chain ${finalChainIdDecimal}`);
+            toast({
+              title: 'Wrong Network',
+              description: `Please connect to ${networkName} network and try again.`,
+              variant: 'destructive',
+            });
+            setStatus('idle');
+            return;
           }
           
-          logger.log('✅ Final network verification passed');
+          logger.log('✅ Network verification passed');
         }
       }
 
@@ -547,11 +444,9 @@ export function Web3AuthDelegationButton({
       networkName,
       currentNetworkChainId: currentNetwork?.network.chain_id,
       web3AuthAccountAbstractionProvider: !!web3Auth?.accountAbstractionProvider,
-      isSwitchingChain,
     });
 
     if (!isAuthenticated) return 'Sign In to Subscribe';
-    if (isSwitchingChain) return 'Switching Network...';
     if (!isSmartAccountReady) return 'Subscribe';
     // For now, don't check deploymentSupported as it may give false negatives
     // if (!deploymentSupported) return 'Network Not Supported';
@@ -561,8 +456,6 @@ export function Web3AuthDelegationButton({
 
   const getStatusText = () => {
     switch (status) {
-      case 'switching-network':
-        return 'Switching network...';
       case 'checking':
         return 'Checking smart account...';
       case 'deploying':
@@ -577,7 +470,6 @@ export function Web3AuthDelegationButton({
   };
 
   const getStatusIcon = () => {
-    if (status === 'switching-network') return <Loader2 className="mr-2 h-4 w-4 animate-spin" />;
     if (status === 'checking') return <Loader2 className="mr-2 h-4 w-4 animate-spin" />;
     if (status === 'deploying') return <Loader2 className="mr-2 h-4 w-4 animate-spin" />;
     if (status === 'signing') return <Loader2 className="mr-2 h-4 w-4 animate-spin" />;
@@ -590,8 +482,7 @@ export function Web3AuthDelegationButton({
       disabled ||
       !isAuthenticated ||
       !isSmartAccountReady ||
-      status !== 'idle' ||
-      isSwitchingChain
+      status !== 'idle'
       // Removed deploymentSupported check as it may give false negatives
       // || !deploymentSupported
     );
