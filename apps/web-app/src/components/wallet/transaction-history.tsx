@@ -70,7 +70,7 @@ async function fetchETHTransactions(
       const relevantTxs = block.transactions.filter((tx: any) => 
         (tx.to?.toLowerCase() === smartAccountAddress.toLowerCase() ||
          tx.from.toLowerCase() === smartAccountAddress.toLowerCase()) &&
-        tx.value > 0n // Only include transactions with ETH value
+        tx.value > BigInt(0) // Only include transactions with ETH value
       );
 
       for (const tx of relevantTxs) {
@@ -97,7 +97,7 @@ async function fetchETHTransactions(
             gasPrice: tx.gasPrice,
           });
         } catch (error) {
-          logger.warn('Failed to process ETH transaction:', tx.hash, error);
+          logger.warn(`Failed to process ETH transaction: ${tx.hash}`, error as any);
         }
       }
     }
@@ -224,7 +224,7 @@ async function fetchSmartAccountTransactions(
                   const divisor = BigInt(10 ** token.decimals);
                   tokenAmount = (Number(value) / Number(divisor)).toFixed(token.decimals === 18 ? 4 : 2);
                 } catch (e) {
-                  logger.warn('Failed to decode token amount:', e);
+                  logger.warn('Failed to decode token amount:', e as any);
                 }
               }
             } else {
@@ -252,7 +252,7 @@ async function fetchSmartAccountTransactions(
                       tokenAmount = (Number(value) / Number(divisor)).toFixed(token.decimals === 18 ? 4 : 2);
                       break; // Use the first token transfer found
                     } catch (e) {
-                      logger.warn('Failed to decode token amount from Handle Ops:', e);
+                      logger.warn('Failed to decode token amount from Handle Ops:', e as any);
                     }
                   }
                 }
@@ -267,7 +267,7 @@ async function fetchSmartAccountTransactions(
               hash: log.transactionHash,
               from: smartAccountAddress,
               to: log.address as Address,
-              value: 0n,
+              value: BigInt(0),
               formattedValue: '0',
               timestamp: new Date(Number(block.timestamp) * 1000),
               blockNumber: log.blockNumber,
@@ -281,12 +281,12 @@ async function fetchSmartAccountTransactions(
             });
             
           } catch (error) {
-            logger.warn('Failed to process smart account transaction:', log.transactionHash, error);
+            logger.warn(`Failed to process smart account transaction: ${log.transactionHash}`, error as any);
           }
         }
       });
       
-      currentFromBlock = currentToBlock + 1n;
+      currentFromBlock = currentToBlock + BigInt(1);
       
       // Rate limiting delay between batches
       if (currentFromBlock <= toBlock) {
@@ -378,7 +378,7 @@ async function fetchTokenTransfers(
               logIndex: log.logIndex,
             });
           } catch (error) {
-            logger.warn('Failed to process token transfer:', log.transactionHash, error);
+            logger.warn(`Failed to process token transfer: ${log.transactionHash}`, error as any);
           }
         }
       });
@@ -505,8 +505,8 @@ export const TransactionHistory: React.FC<TransactionHistoryProps> = ({
       const latestBlock = await publicClient.getBlockNumber();
       
       // Use a reasonable block range with rate limiting protection
-      const blockRange = 500n; // Start with 500 blocks, can be adjusted based on success/failure
-      const fromBlock = latestBlock > blockRange ? latestBlock - blockRange : 0n;
+      const blockRange = BigInt(500); // Start with 500 blocks, can be adjusted based on success/failure
+      const fromBlock = latestBlock > blockRange ? latestBlock - blockRange : BigInt(0);
 
       logger.log(`📊 Searching blocks ${fromBlock.toString()} to ${latestBlock.toString()} for smart account transactions`);
 

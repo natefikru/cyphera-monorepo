@@ -10,7 +10,6 @@ import { baseSepolia, sepolia } from 'viem/chains';
 import { logger } from '@/lib/core/logger/logger-utils';
 
 const MOONPAY_API_KEY = process.env.NEXT_PUBLIC_MOONPAY_API_KEY || '';
-const MOONPAY_ENVIRONMENT = process.env.NEXT_PUBLIC_MOONPAY_ENVIRONMENT || 'sandbox';
 
 // Mock USD conversion rate (in production, fetch from price API)
 const ETH_TO_USD = 2500; // $2500 per ETH
@@ -427,7 +426,6 @@ export const PrivyAutonomousOfframp: React.FC = () => {
         <MoonPayProvider apiKey={MOONPAY_API_KEY}>
           <MoonPaySellWidget
             variant="overlay"
-            environment={MOONPAY_ENVIRONMENT as 'sandbox' | 'production'}
             defaultBaseCurrencyCode={offRampCurrency}
             quoteCurrencyCode="usd"
             refundWalletAddress={smartAccountAddress}
@@ -436,19 +434,11 @@ export const PrivyAutonomousOfframp: React.FC = () => {
               addActivity('User logged in to MoonPay');
               setHasCompletedKYC(true); // Mock - in production, check actual status
             }}
-            onKycCompleted={() => {
-              addActivity('KYC completed');
-              setHasCompletedKYC(true);
-            }}
             onInitiateDeposit={async (properties) => {
               const result = await handleAutonomousDeposit(properties);
               return { ...result, cancelTransactionOnError: false };
             }}
-            onTransactionStatusChanged={(status: any) => {
-              addActivity(`MoonPay status: ${status?.status}`);
-            }}
             visible={showWidget}
-            onCloseOverlay={() => setShowWidget(false)}
           />
         </MoonPayProvider>
       )}

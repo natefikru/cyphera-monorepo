@@ -207,7 +207,7 @@ export function SmartAccountDelegationButton({
       }
 
       const delegateAddress = await getCypheraDelegateAddress(envConfig.delegateAddress);
-      const signedDelegation = await createAndSignDelegation(provider.smartAccount, delegateAddress);
+      const signedDelegation = await createAndSignDelegation(provider.smartAccount as any, delegateAddress);
       const formattedDelegation = formatDelegation(signedDelegation);
 
       logger.log('🔐 Delegation created successfully');

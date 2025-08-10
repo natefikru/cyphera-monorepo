@@ -413,7 +413,7 @@ export function Web3AuthDelegationButton({
       const smartAccount = web3Auth.accountAbstractionProvider.smartAccount as MetaMaskSmartAccount;
 
       // Use the delegation factory to create and sign the delegation with proper transformation
-      const signedDelegation = await createAndSignDelegation(smartAccount, delegateAddress);
+      const signedDelegation = await createAndSignDelegation(smartAccount as any, delegateAddress);
 
       logger.log('🔐 Final signed delegation with transformed authority:', signedDelegation);
 

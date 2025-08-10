@@ -76,7 +76,7 @@ export const PrivyFaucet: React.FC = () => {
           time: new Date().toLocaleTimeString(),
           chain: selectedChain,
           type: usdc ? 'USDC' : 'Native',
-          status: 'success',
+          status: 'success' as const,
         }, ...prev].slice(0, 5));
       } else {
         const message = data.message || `Failed to request ${usdc ? 'USDC' : 'native tokens'}`;
@@ -88,7 +88,7 @@ export const PrivyFaucet: React.FC = () => {
           time: new Date().toLocaleTimeString(),
           chain: selectedChain,
           type: usdc ? 'USDC' : 'Native',
-          status: 'error',
+          status: 'error' as const,
         }, ...prev].slice(0, 5));
       }
     } catch (error: any) {

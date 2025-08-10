@@ -892,11 +892,12 @@ export const PrivyOfframpTest: React.FC = () => {
                 onAuthToken={async (token) => {
                   addEventLog(`Auth token received`);
                 }}
-                onKycCompleted={() => addEventLog('KYC completed')}
-                onTransactionStatusChanged={handleTransactionStatusChanged}
                 onInitiateDeposit={async (properties) => {
-                  const result = await handleInitiateDeposit(properties);
-                  return { ...result, cancelTransactionOnError: false };
+                  await handleInitiateDeposit(properties);
+                  return { 
+                    depositId: `deposit-${Date.now()}`,
+                    cancelTransactionOnError: false 
+                  };
                 }}
                 visible={showWidget}
               />

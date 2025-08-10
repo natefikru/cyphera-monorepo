@@ -62,7 +62,7 @@ export function PrivyProvider({ children }: PrivyProviderProps) {
         // Add any additional chains from dynamic config that aren't already included
         for (const chain of chains) {
           if (!finalChains.some(c => c.id === chain.id)) {
-            finalChains.push(chain);
+            finalChains.push(chain as any);
           }
         }
 
