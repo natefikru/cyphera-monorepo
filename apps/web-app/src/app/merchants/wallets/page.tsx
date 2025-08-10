@@ -24,6 +24,7 @@ const WalletActions = dynamic(
   }
 );
 
+
 /**
  * Wallets page component
  * Lists all wallets for the current account
