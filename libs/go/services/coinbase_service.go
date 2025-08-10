@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/cyphera/cyphera-api/libs/go/client/coinbase"
 	"github.com/cyphera/cyphera-api/libs/go/db"
 	"github.com/cyphera/cyphera-api/libs/go/helpers"
 	"github.com/cyphera/cyphera-api/libs/go/logger"
@@ -45,7 +44,7 @@ func (s *CoinbaseService) CheckExistingUser(ctx context.Context, workspaceID uui
 	return &user, nil
 }
 
-// GetActiveNetworks retrieves all active CDP-supported networks
+// GetActiveNetworks retrieves all active EVM networks (CDP supports all EVM networks)
 func (s *CoinbaseService) GetActiveNetworks(ctx context.Context) ([]db.Network, error) {
 	// Get all active networks
 	networks, err := s.db.ListActiveNetworks(ctx)
@@ -53,18 +52,18 @@ func (s *CoinbaseService) GetActiveNetworks(ctx context.Context) ([]db.Network, 
 		return nil, fmt.Errorf("failed to fetch active networks: %w", err)
 	}
 
-	// Filter for CDP-supported networks
-	var cdpNetworks []db.Network
+	// Filter for EVM networks (CDP supports all EVM networks)
+	var evmNetworks []db.Network
 	for _, network := range networks {
-		if network.NetworkType == db.NetworkTypeEvm && coinbase.IsCDPSupportedNetwork(string(network.CircleNetworkType)) {
-			cdpNetworks = append(cdpNetworks, network)
+		if network.NetworkType == db.NetworkTypeEvm {
+			evmNetworks = append(evmNetworks, network)
 		}
 	}
 
-	return cdpNetworks, nil
+	return evmNetworks, nil
 }
 
-// CreateWallets creates Coinbase wallets for all active CDP-supported networks
+// CreateWallets creates Coinbase wallets for all active EVM networks
 func (s *CoinbaseService) CreateWallets(ctx context.Context, workspaceID uuid.UUID, req requests.CreateCoinbaseWalletRequest) (*responses.CreateCoinbaseWalletResponse, error) {
 	// Check if user already exists
 	existingUser, err := s.CheckExistingUser(ctx, workspaceID)
@@ -75,19 +74,19 @@ func (s *CoinbaseService) CreateWallets(ctx context.Context, workspaceID uuid.UU
 		return nil, fmt.Errorf("Coinbase wallet already exists for this workspace")
 	}
 
-	// Get active CDP networks
-	cdpNetworks, err := s.GetActiveNetworks(ctx)
+	// Get active EVM networks (CDP supports all EVM networks)
+	evmNetworks, err := s.GetActiveNetworks(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if len(cdpNetworks) == 0 {
-		return nil, fmt.Errorf("no active CDP-supported networks configured")
+	if len(evmNetworks) == 0 {
+		return nil, fmt.Errorf("no active EVM networks configured")
 	}
 
-	logger.Log.Info("Creating CDP wallets for networks",
+	logger.Log.Info("Creating CDP wallets for all EVM networks",
 		zap.String("workspace_id", workspaceID.String()),
 		zap.String("email", req.Email),
-		zap.Int("network_count", len(cdpNetworks)))
+		zap.Int("network_count", len(evmNetworks)))
 
 	var createdWallets []db.Wallet
 	var coinbaseUser db.CoinbaseUser
@@ -107,8 +106,8 @@ func (s *CoinbaseService) CreateWallets(ctx context.Context, workspaceID uuid.UU
 			return fmt.Errorf("failed to create Coinbase user: %w", err)
 		}
 
-		// Create wallet entries for each CDP-supported network
-		for _, network := range cdpNetworks {
+		// Create wallet entries for each EVM network
+		for _, network := range evmNetworks {
 			// Generate default nickname if not provided
 			nickname := req.Nickname
 			if nickname == "" {
