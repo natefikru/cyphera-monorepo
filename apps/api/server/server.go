@@ -14,6 +14,7 @@ import (
 	"github.com/cyphera/cyphera-api/libs/go/client/auth"
 	awsclient "github.com/cyphera/cyphera-api/libs/go/client/aws"
 	"github.com/cyphera/cyphera-api/libs/go/client/circle"
+	"github.com/cyphera/cyphera-api/libs/go/client/coinbase"
 	"github.com/cyphera/cyphera-api/libs/go/client/coinmarketcap" // Import CMC client
 	dsClient "github.com/cyphera/cyphera-api/libs/go/client/delegation_server"
 	"github.com/cyphera/cyphera-api/libs/go/client/payment_sync"
@@ -51,6 +52,7 @@ var (
 	delegationClient              *dsClient.DelegationClient
 	redemptionProcessor           *services.RedemptionProcessor
 	circleHandler                 *handlers.CircleHandler
+	coinbaseHandler               *handlers.CoinbaseHandler
 	currencyHandler               *handlers.CurrencyHandler
 	analyticsHandler              *handlers.AnalyticsHandler
 	gasSponsorshipHandler         *handlers.GasSponsorshipHandler
@@ -198,6 +200,14 @@ func InitializeHandlers() {
 
 	// --- Circle Client ---
 	circleClient := circle.NewCircleClient(circleApiKey)
+
+	// --- Coinbase CDP Client ---
+	cdpProjectID, err := secretsClient.GetSecretString(ctx, "CDP_PROJECT_ID_ARN", "CDP_PROJECT_ID")
+	if err != nil {
+		logger.Warn("CDP project ID not configured, Coinbase wallet features will be disabled", zap.Error(err))
+		cdpProjectID = "" // Continue without CDP support
+	}
+	coinbaseClient := coinbase.NewCoinbaseClient(cdpProjectID, "")
 
 	// --- CoinMarketCap API Key --- (Add this section)
 	cmcApiKey, err = secretsClient.GetSecretString(ctx, "COIN_MARKET_CAP_API_KEY_ARN", "COIN_MARKET_CAP_API_KEY") // Use appropriate names
@@ -392,6 +402,7 @@ func InitializeHandlers() {
 
 	// 3rd party handlers
 	circleHandler = handlers.NewCircleHandler(commonServices, circleClient)
+	coinbaseHandler = handlers.NewCoinbaseHandler(commonServices, coinbaseClient)
 }
 
 func InitializeRoutes(router *gin.Engine) {
@@ -545,6 +556,19 @@ func InitializeRoutes(router *gin.Engine) {
 
 					// Circle challenge endpoints
 					circle.GET("/:workspace_id/challenges/:challenge_id", circleHandler.GetChallenge)
+				}
+
+				// Coinbase API endpoints
+				coinbase := admin.Group("/coinbase")
+				{
+					// Coinbase wallet endpoints
+					coinbaseWallet := coinbase.Group("/wallets")
+					{
+						coinbaseWallet.POST("/:workspace_id", coinbaseHandler.CreateWallet)
+						coinbaseWallet.GET("/:workspace_id", coinbaseHandler.ListWallets)
+						coinbaseWallet.GET("/:workspace_id/:wallet_id", coinbaseHandler.GetWallet)
+						coinbaseWallet.DELETE("/:wallet_id", coinbaseHandler.DeleteWallet)
+					}
 				}
 
 				// Networks

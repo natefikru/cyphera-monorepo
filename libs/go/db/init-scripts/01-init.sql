@@ -10,7 +10,7 @@ CREATE TYPE price_type AS ENUM ('recurring', 'one_time');
 CREATE TYPE interval_type AS ENUM ('1min', '5mins', 'daily', 'week', 'month', 'year');
 CREATE TYPE network_type AS ENUM ('evm', 'solana', 'cosmos', 'bitcoin', 'polkadot');
 -- Currency enum removed - using fiat_currencies table instead
-CREATE TYPE wallet_type AS ENUM ('wallet', 'circle_wallet', 'web3auth');
+CREATE TYPE wallet_type AS ENUM ('wallet', 'circle_wallet', 'web3auth', 'coinbase_wallet');
 CREATE TYPE circle_network_type AS ENUM ('ARB', 'ARB-SEPOLIA', 'ETH', 'ETH-SEPOLIA', 'MATIC', 'MATIC-AMOY', 'OP', 'OP-SEPOLIA', 'BASE', 'BASE-SEPOLIA', 'UNI', 'UNI-SEPOLIA');
 CREATE TYPE subscription_status AS ENUM ('active', 'canceled', 'expired', 'overdue', 'suspended', 'failed', 'completed', 'trial');
 CREATE TYPE subscription_event_type AS ENUM (
@@ -259,7 +259,7 @@ CREATE TABLE IF NOT EXISTS wallets (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP WITH TIME ZONE,
-    CONSTRAINT check_wallet_type CHECK (wallet_type IN ('wallet', 'circle_wallet', 'web3auth'))
+    CONSTRAINT check_wallet_type CHECK (wallet_type IN ('wallet', 'circle_wallet', 'web3auth', 'coinbase_wallet'))
 );
 
 -- Circle Wallets Table (depends on wallets, circle_users)
@@ -277,6 +277,40 @@ CREATE TABLE IF NOT EXISTS circle_wallets (
     -- Constraints
     UNIQUE(wallet_id),
     UNIQUE(circle_wallet_id)
+);
+
+-- Coinbase Users Table (depends on workspaces)
+CREATE TABLE IF NOT EXISTS coinbase_users (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    workspace_id UUID NOT NULL REFERENCES workspaces(id),
+    email VARCHAR(255) NOT NULL,
+    cdp_user_id VARCHAR(255), -- CDP's internal user ID if available
+    status VARCHAR(50) NOT NULL DEFAULT 'ENABLED',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    
+    -- Index for fast lookups by workspace_id
+    UNIQUE(workspace_id),
+    
+    -- Constraints for enum-like fields
+    CONSTRAINT valid_coinbase_status CHECK (status IN ('ENABLED', 'DISABLED'))
+);
+
+-- Coinbase Wallets Table (depends on wallets, coinbase_users)
+CREATE TABLE IF NOT EXISTS coinbase_wallets (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    wallet_id UUID NOT NULL REFERENCES wallets(id),
+    coinbase_user_id UUID NOT NULL REFERENCES coinbase_users(id),
+    cdp_wallet_id TEXT, -- CDP's internal wallet ID if different from address
+    chain_id INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'active',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
+    
+    -- Constraints
+    UNIQUE(wallet_id),
+    CONSTRAINT valid_state CHECK (state IN ('active', 'inactive', 'pending'))
 );
 
 -- Customer Wallets table (depends on customers)

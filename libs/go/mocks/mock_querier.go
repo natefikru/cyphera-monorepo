@@ -968,6 +968,36 @@ func (mr *MockQuerierMockRecorder) CreateCircleWalletEntry(ctx, arg any) *gomock
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCircleWalletEntry", reflect.TypeOf((*MockQuerier)(nil).CreateCircleWalletEntry), ctx, arg)
 }
 
+// CreateCoinbaseUser mocks base method.
+func (m *MockQuerier) CreateCoinbaseUser(ctx context.Context, arg db.CreateCoinbaseUserParams) (db.CoinbaseUser, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateCoinbaseUser", ctx, arg)
+	ret0, _ := ret[0].(db.CoinbaseUser)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateCoinbaseUser indicates an expected call of CreateCoinbaseUser.
+func (mr *MockQuerierMockRecorder) CreateCoinbaseUser(ctx, arg any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCoinbaseUser", reflect.TypeOf((*MockQuerier)(nil).CreateCoinbaseUser), ctx, arg)
+}
+
+// CreateCoinbaseWallet mocks base method.
+func (m *MockQuerier) CreateCoinbaseWallet(ctx context.Context, arg db.CreateCoinbaseWalletParams) (db.CoinbaseWallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateCoinbaseWallet", ctx, arg)
+	ret0, _ := ret[0].(db.CoinbaseWallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateCoinbaseWallet indicates an expected call of CreateCoinbaseWallet.
+func (mr *MockQuerierMockRecorder) CreateCoinbaseWallet(ctx, arg any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCoinbaseWallet", reflect.TypeOf((*MockQuerier)(nil).CreateCoinbaseWallet), ctx, arg)
+}
+
 // CreateCustomer mocks base method.
 func (m *MockQuerier) CreateCustomer(ctx context.Context, arg db.CreateCustomerParams) (db.Customer, error) {
 	m.ctrl.T.Helper()
@@ -1903,6 +1933,34 @@ func (mr *MockQuerierMockRecorder) DeleteCircleUserByWorkspaceID(ctx, workspaceI
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCircleUserByWorkspaceID", reflect.TypeOf((*MockQuerier)(nil).DeleteCircleUserByWorkspaceID), ctx, workspaceID)
 }
 
+// DeleteCoinbaseUser mocks base method.
+func (m *MockQuerier) DeleteCoinbaseUser(ctx context.Context, id uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteCoinbaseUser", ctx, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteCoinbaseUser indicates an expected call of DeleteCoinbaseUser.
+func (mr *MockQuerierMockRecorder) DeleteCoinbaseUser(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCoinbaseUser", reflect.TypeOf((*MockQuerier)(nil).DeleteCoinbaseUser), ctx, id)
+}
+
+// DeleteCoinbaseWallet mocks base method.
+func (m *MockQuerier) DeleteCoinbaseWallet(ctx context.Context, id uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteCoinbaseWallet", ctx, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteCoinbaseWallet indicates an expected call of DeleteCoinbaseWallet.
+func (mr *MockQuerierMockRecorder) DeleteCoinbaseWallet(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCoinbaseWallet", reflect.TypeOf((*MockQuerier)(nil).DeleteCoinbaseWallet), ctx, id)
+}
+
 // DeleteCustomer mocks base method.
 func (m *MockQuerier) DeleteCustomer(ctx context.Context, id uuid.UUID) error {
 	m.ctrl.T.Helper()
@@ -2791,6 +2849,66 @@ func (m *MockQuerier) GetCircleWalletByCircleWalletID(ctx context.Context, circl
 func (mr *MockQuerierMockRecorder) GetCircleWalletByCircleWalletID(ctx, circleWalletID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCircleWalletByCircleWalletID", reflect.TypeOf((*MockQuerier)(nil).GetCircleWalletByCircleWalletID), ctx, circleWalletID)
+}
+
+// GetCoinbaseUser mocks base method.
+func (m *MockQuerier) GetCoinbaseUser(ctx context.Context, id uuid.UUID) (db.CoinbaseUser, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCoinbaseUser", ctx, id)
+	ret0, _ := ret[0].(db.CoinbaseUser)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetCoinbaseUser indicates an expected call of GetCoinbaseUser.
+func (mr *MockQuerierMockRecorder) GetCoinbaseUser(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCoinbaseUser", reflect.TypeOf((*MockQuerier)(nil).GetCoinbaseUser), ctx, id)
+}
+
+// GetCoinbaseUserByWorkspaceID mocks base method.
+func (m *MockQuerier) GetCoinbaseUserByWorkspaceID(ctx context.Context, workspaceID uuid.UUID) (db.CoinbaseUser, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCoinbaseUserByWorkspaceID", ctx, workspaceID)
+	ret0, _ := ret[0].(db.CoinbaseUser)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetCoinbaseUserByWorkspaceID indicates an expected call of GetCoinbaseUserByWorkspaceID.
+func (mr *MockQuerierMockRecorder) GetCoinbaseUserByWorkspaceID(ctx, workspaceID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCoinbaseUserByWorkspaceID", reflect.TypeOf((*MockQuerier)(nil).GetCoinbaseUserByWorkspaceID), ctx, workspaceID)
+}
+
+// GetCoinbaseWallet mocks base method.
+func (m *MockQuerier) GetCoinbaseWallet(ctx context.Context, id uuid.UUID) (db.CoinbaseWallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCoinbaseWallet", ctx, id)
+	ret0, _ := ret[0].(db.CoinbaseWallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetCoinbaseWallet indicates an expected call of GetCoinbaseWallet.
+func (mr *MockQuerierMockRecorder) GetCoinbaseWallet(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCoinbaseWallet", reflect.TypeOf((*MockQuerier)(nil).GetCoinbaseWallet), ctx, id)
+}
+
+// GetCoinbaseWalletByWalletID mocks base method.
+func (m *MockQuerier) GetCoinbaseWalletByWalletID(ctx context.Context, walletID uuid.UUID) (db.CoinbaseWallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCoinbaseWalletByWalletID", ctx, walletID)
+	ret0, _ := ret[0].(db.CoinbaseWallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetCoinbaseWalletByWalletID indicates an expected call of GetCoinbaseWalletByWalletID.
+func (mr *MockQuerierMockRecorder) GetCoinbaseWalletByWalletID(ctx, walletID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCoinbaseWalletByWalletID", reflect.TypeOf((*MockQuerier)(nil).GetCoinbaseWalletByWalletID), ctx, walletID)
 }
 
 // GetCurrentMRR mocks base method.
@@ -6676,6 +6794,36 @@ func (mr *MockQuerierMockRecorder) ListCircleWalletsByWorkspaceID(ctx, workspace
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCircleWalletsByWorkspaceID", reflect.TypeOf((*MockQuerier)(nil).ListCircleWalletsByWorkspaceID), ctx, workspaceID)
 }
 
+// ListCoinbaseUsers mocks base method.
+func (m *MockQuerier) ListCoinbaseUsers(ctx context.Context) ([]db.CoinbaseUser, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListCoinbaseUsers", ctx)
+	ret0, _ := ret[0].([]db.CoinbaseUser)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListCoinbaseUsers indicates an expected call of ListCoinbaseUsers.
+func (mr *MockQuerierMockRecorder) ListCoinbaseUsers(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCoinbaseUsers", reflect.TypeOf((*MockQuerier)(nil).ListCoinbaseUsers), ctx)
+}
+
+// ListCoinbaseWalletsByUserID mocks base method.
+func (m *MockQuerier) ListCoinbaseWalletsByUserID(ctx context.Context, coinbaseUserID uuid.UUID) ([]db.ListCoinbaseWalletsByUserIDRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListCoinbaseWalletsByUserID", ctx, coinbaseUserID)
+	ret0, _ := ret[0].([]db.ListCoinbaseWalletsByUserIDRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListCoinbaseWalletsByUserID indicates an expected call of ListCoinbaseWalletsByUserID.
+func (mr *MockQuerierMockRecorder) ListCoinbaseWalletsByUserID(ctx, coinbaseUserID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCoinbaseWalletsByUserID", reflect.TypeOf((*MockQuerier)(nil).ListCoinbaseWalletsByUserID), ctx, coinbaseUserID)
+}
+
 // ListCustomerWallets mocks base method.
 func (m *MockQuerier) ListCustomerWallets(ctx context.Context, customerID uuid.UUID) ([]db.CustomerWallet, error) {
 	m.ctrl.T.Helper()
@@ -8392,6 +8540,36 @@ func (m *MockQuerier) UpdateCircleWalletState(ctx context.Context, arg db.Update
 func (mr *MockQuerierMockRecorder) UpdateCircleWalletState(ctx, arg any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateCircleWalletState", reflect.TypeOf((*MockQuerier)(nil).UpdateCircleWalletState), ctx, arg)
+}
+
+// UpdateCoinbaseUser mocks base method.
+func (m *MockQuerier) UpdateCoinbaseUser(ctx context.Context, arg db.UpdateCoinbaseUserParams) (db.CoinbaseUser, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateCoinbaseUser", ctx, arg)
+	ret0, _ := ret[0].(db.CoinbaseUser)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateCoinbaseUser indicates an expected call of UpdateCoinbaseUser.
+func (mr *MockQuerierMockRecorder) UpdateCoinbaseUser(ctx, arg any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateCoinbaseUser", reflect.TypeOf((*MockQuerier)(nil).UpdateCoinbaseUser), ctx, arg)
+}
+
+// UpdateCoinbaseWalletState mocks base method.
+func (m *MockQuerier) UpdateCoinbaseWalletState(ctx context.Context, arg db.UpdateCoinbaseWalletStateParams) (db.CoinbaseWallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateCoinbaseWalletState", ctx, arg)
+	ret0, _ := ret[0].(db.CoinbaseWallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateCoinbaseWalletState indicates an expected call of UpdateCoinbaseWalletState.
+func (mr *MockQuerierMockRecorder) UpdateCoinbaseWalletState(ctx, arg any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateCoinbaseWalletState", reflect.TypeOf((*MockQuerier)(nil).UpdateCoinbaseWalletState), ctx, arg)
 }
 
 // UpdateCustomer mocks base method.

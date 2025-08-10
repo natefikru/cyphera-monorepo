@@ -120,13 +120,31 @@ export function ProductPaymentCard({ product, isAuthenticated = false }: Product
           const adjustedNumerator = numerator + halfDivisor;
           const calculatedBigInt = adjustedNumerator / scaledTokenAmount;
 
-          setAmountBigInt(calculatedBigInt);
+          let finalAmountBigInt = calculatedBigInt;
+          let displayAmount: string;
 
-          const displayDecimals = Math.min(tokenDecimals, 6);
-          const fullFormattedAmount = formatUnits(calculatedBigInt, tokenDecimals);
-          const roundedDisplayAmount = parseFloat(fullFormattedAmount).toFixed(displayDecimals);
+          // Special handling for USDC - round to nearest dollar
+          if (primaryOption.token_symbol === 'USDC') {
+            // USDC has 6 decimals, so 1000000 = 1.00 USDC
+            const oneDollarInUnits = BigInt(1000000);
+            
+            // Round to nearest dollar (1.00 USDC = 1000000 units)
+            const dollarsCount = (calculatedBigInt + BigInt(500000)) / oneDollarInUnits;
+            finalAmountBigInt = dollarsCount * oneDollarInUnits;
+            
+            // Display as clean dollar amount with 2 decimal places
+            displayAmount = formatUnits(finalAmountBigInt, 6);
+            // Ensure it always shows 2 decimal places (e.g., "1.00" not "1")
+            displayAmount = parseFloat(displayAmount).toFixed(2);
+          } else {
+            // For non-USDC tokens, use the original logic
+            const displayDecimals = Math.min(tokenDecimals, 6);
+            const fullFormattedAmount = formatUnits(calculatedBigInt, tokenDecimals);
+            displayAmount = parseFloat(fullFormattedAmount).toFixed(displayDecimals);
+          }
 
-          setAmountInSelectedToken(roundedDisplayAmount);
+          setAmountBigInt(finalAmountBigInt);
+          setAmountInSelectedToken(displayAmount);
         } catch (e) {
           logger.error('Error during BigInt amount calculation:', e);
           throw new Error('Failed to calculate token amount accurately.');

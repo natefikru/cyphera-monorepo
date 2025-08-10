@@ -5,12 +5,6 @@ import {
   type Delegation,
 } from '@metamask/delegation-toolkit';
 
-// Type for Window with ethereum property
-interface WindowWithEthereum extends Window {
-  ethereum?: {
-    request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
-  };
-}
 
 /**
  * Generates a random salt value
@@ -69,20 +63,19 @@ export async function createAndSignDelegation(
       caveats: [], // No caveats for this demo
     });
 
-    // Ensure MetaMask is ready by forcing a small transaction first
-    if (typeof window !== 'undefined') {
-      const windowWithEth = window as WindowWithEthereum;
-      if (windowWithEth.ethereum) {
+    // Debug logging to verify smart account methods
+    console.log('🔍 Smart account address:', smartAccount.address);
+    console.log('🔍 Smart account has signDelegation?', typeof smartAccount.signDelegation === 'function');
+    if (smartAccount) {
+      const proto = Object.getPrototypeOf(smartAccount);
+      const methods = Object.getOwnPropertyNames(proto).filter(m => {
         try {
-          // First ensure we have access to accounts
-          await windowWithEth.ethereum.request({ method: 'eth_requestAccounts' });
-
-          // Now check the chain ID to make sure we're on the right network
-          await windowWithEth.ethereum.request({ method: 'eth_chainId' });
+          return typeof proto[m] === 'function';
         } catch {
-          // Silent catch - no need to log
+          return false;
         }
-      }
+      }).slice(0, 10);
+      console.log('🔍 Smart account methods:', methods);
     }
 
     // Use the smart account's signDelegation method directly
@@ -111,7 +104,7 @@ export async function createAndSignDelegation(
  */
 export function formatDelegation(delegation: Delegation): string {
   // Custom replacer function to handle BigInt serialization
-  const replacer = (key: string, value: unknown): string | unknown => {
+  const replacer = (_key: string, value: unknown): string | unknown => {
     if (typeof value === 'bigint') {
       return value.toString();
     }

@@ -80,6 +80,8 @@ type Querier interface {
 	CreateAccount(ctx context.Context, arg CreateAccountParams) (Account, error)
 	CreateCircleUser(ctx context.Context, arg CreateCircleUserParams) (CircleUser, error)
 	CreateCircleWalletEntry(ctx context.Context, arg CreateCircleWalletEntryParams) (CircleWallet, error)
+	CreateCoinbaseUser(ctx context.Context, arg CreateCoinbaseUserParams) (CoinbaseUser, error)
+	CreateCoinbaseWallet(ctx context.Context, arg CreateCoinbaseWalletParams) (CoinbaseWallet, error)
 	CreateCustomer(ctx context.Context, arg CreateCustomerParams) (Customer, error)
 	CreateCustomerWallet(ctx context.Context, arg CreateCustomerWalletParams) (CustomerWallet, error)
 	CreateCustomerWithSync(ctx context.Context, arg CreateCustomerWithSyncParams) (Customer, error)
@@ -149,6 +151,8 @@ type Querier interface {
 	DeleteAllSubscriptionLineItems(ctx context.Context, subscriptionID uuid.UUID) error
 	DeleteCircleUser(ctx context.Context, id uuid.UUID) error
 	DeleteCircleUserByWorkspaceID(ctx context.Context, workspaceID uuid.UUID) error
+	DeleteCoinbaseUser(ctx context.Context, id uuid.UUID) error
+	DeleteCoinbaseWallet(ctx context.Context, id uuid.UUID) error
 	DeleteCustomer(ctx context.Context, id uuid.UUID) error
 	DeleteCustomerWallet(ctx context.Context, id uuid.UUID) error
 	DeleteCustomerWalletsByCustomer(ctx context.Context, customerID uuid.UUID) error
@@ -211,6 +215,10 @@ type Querier interface {
 	GetCircleUserWithWallets(ctx context.Context, id uuid.UUID) (GetCircleUserWithWalletsRow, error)
 	GetCircleUserWithWalletsByWorkspaceID(ctx context.Context, workspaceID uuid.UUID) (GetCircleUserWithWalletsByWorkspaceIDRow, error)
 	GetCircleWalletByCircleWalletID(ctx context.Context, circleWalletID string) (GetCircleWalletByCircleWalletIDRow, error)
+	GetCoinbaseUser(ctx context.Context, id uuid.UUID) (CoinbaseUser, error)
+	GetCoinbaseUserByWorkspaceID(ctx context.Context, workspaceID uuid.UUID) (CoinbaseUser, error)
+	GetCoinbaseWallet(ctx context.Context, id uuid.UUID) (CoinbaseWallet, error)
+	GetCoinbaseWalletByWalletID(ctx context.Context, walletID uuid.UUID) (CoinbaseWallet, error)
 	GetCurrentMRR(ctx context.Context, arg GetCurrentMRRParams) (GetCurrentMRRRow, error)
 	GetCustomer(ctx context.Context, id uuid.UUID) (Customer, error)
 	GetCustomerByEmail(ctx context.Context, email pgtype.Text) (Customer, error)
@@ -501,6 +509,8 @@ type Querier interface {
 	ListCircleUsers(ctx context.Context) ([]CircleUser, error)
 	ListCircleWalletsByCircleUserID(ctx context.Context, circleUserID uuid.UUID) ([]ListCircleWalletsByCircleUserIDRow, error)
 	ListCircleWalletsByWorkspaceID(ctx context.Context, workspaceID uuid.UUID) ([]ListCircleWalletsByWorkspaceIDRow, error)
+	ListCoinbaseUsers(ctx context.Context) ([]CoinbaseUser, error)
+	ListCoinbaseWalletsByUserID(ctx context.Context, coinbaseUserID uuid.UUID) ([]ListCoinbaseWalletsByUserIDRow, error)
 	ListCustomerWallets(ctx context.Context, customerID uuid.UUID) ([]CustomerWallet, error)
 	ListCustomerWorkspaces(ctx context.Context, customerID uuid.UUID) ([]Workspace, error)
 	ListCustomers(ctx context.Context) ([]Customer, error)
@@ -629,6 +639,8 @@ type Querier interface {
 	UpdateCircleUser(ctx context.Context, arg UpdateCircleUserParams) (CircleUser, error)
 	UpdateCircleUserByWorkspaceID(ctx context.Context, arg UpdateCircleUserByWorkspaceIDParams) (CircleUser, error)
 	UpdateCircleWalletState(ctx context.Context, arg UpdateCircleWalletStateParams) (CircleWallet, error)
+	UpdateCoinbaseUser(ctx context.Context, arg UpdateCoinbaseUserParams) (CoinbaseUser, error)
+	UpdateCoinbaseWalletState(ctx context.Context, arg UpdateCoinbaseWalletStateParams) (CoinbaseWallet, error)
 	UpdateCustomer(ctx context.Context, arg UpdateCustomerParams) (Customer, error)
 	UpdateCustomerBillingAddress(ctx context.Context, arg UpdateCustomerBillingAddressParams) (Customer, error)
 	UpdateCustomerOnboardingStatus(ctx context.Context, arg UpdateCustomerOnboardingStatusParams) (Customer, error)

@@ -37,5 +37,5 @@
     "src/**/*.ts",
     "src/**/*.tsx"
   ],
-  "exclude": ["node_modules", "web3auth-examples"]
+  "exclude": ["node_modules", "web3auth-examples", "playwright.config.ts", "tests/**/*", "*.config.ts"]
 }

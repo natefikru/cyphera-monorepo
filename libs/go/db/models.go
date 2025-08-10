@@ -528,9 +528,10 @@ func (ns NullUserStatus) Value() (driver.Value, error) {
 type WalletType string
 
 const (
-	WalletTypeWallet       WalletType = "wallet"
-	WalletTypeCircleWallet WalletType = "circle_wallet"
-	WalletTypeWeb3auth     WalletType = "web3auth"
+	WalletTypeWallet         WalletType = "wallet"
+	WalletTypeCircleWallet   WalletType = "circle_wallet"
+	WalletTypeWeb3auth       WalletType = "web3auth"
+	WalletTypeCoinbaseWallet WalletType = "coinbase_wallet"
 )
 
 func (e *WalletType) Scan(src interface{}) error {
@@ -616,6 +617,28 @@ type CircleWallet struct {
 	WalletID       uuid.UUID          `json:"wallet_id"`
 	CircleUserID   uuid.UUID          `json:"circle_user_id"`
 	CircleWalletID string             `json:"circle_wallet_id"`
+	ChainID        int32              `json:"chain_id"`
+	State          string             `json:"state"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
+	DeletedAt      pgtype.Timestamptz `json:"deleted_at"`
+}
+
+type CoinbaseUser struct {
+	ID          uuid.UUID          `json:"id"`
+	WorkspaceID uuid.UUID          `json:"workspace_id"`
+	Email       string             `json:"email"`
+	CdpUserID   pgtype.Text        `json:"cdp_user_id"`
+	Status      string             `json:"status"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
+type CoinbaseWallet struct {
+	ID             uuid.UUID          `json:"id"`
+	WalletID       uuid.UUID          `json:"wallet_id"`
+	CoinbaseUserID uuid.UUID          `json:"coinbase_user_id"`
+	CdpWalletID    pgtype.Text        `json:"cdp_wallet_id"`
 	ChainID        int32              `json:"chain_id"`
 	State          string             `json:"state"`
 	CreatedAt      pgtype.Timestamptz `json:"created_at"`
