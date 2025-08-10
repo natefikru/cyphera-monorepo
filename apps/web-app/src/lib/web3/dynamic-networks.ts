@@ -77,7 +77,13 @@ export async function fetchNetworks(forceRefresh = false): Promise<NetworkWithTo
     }
 
     const data = await response.json();
-    const networks = data.data || [];
+    console.log('🔍 [dynamic-networks] Raw API response:', data);
+    
+    // Handle both nested and direct array responses
+    const networks = Array.isArray(data) ? data : (data.data || []);
+    console.log('🔍 [dynamic-networks] Extracted networks:', networks);
+    console.log('🔍 [dynamic-networks] Networks count:', networks.length);
+    
     networkDataCache = networks;
     cacheTimestamp = now;
 
@@ -185,6 +191,8 @@ function buildRpcUrl(network: NetworkWithTokensResponse, infuraApiKey?: string):
     const infuraEndpoints: Record<number, string> = {
       1: 'mainnet',
       11155111: 'sepolia',
+      8453: 'base-mainnet',
+      84532: 'base-sepolia',
       137: 'polygon-mainnet',
       80002: 'polygon-amoy',
       42161: 'arbitrum-mainnet',

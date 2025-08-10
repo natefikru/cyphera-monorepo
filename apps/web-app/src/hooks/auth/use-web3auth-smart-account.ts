@@ -98,6 +98,10 @@ export function useWeb3AuthSmartAccount(): UseWeb3AuthSmartAccountReturn {
       // Create public client for this network
       const networkConfig = await getNetworkConfig(chainIdDecimal);
       if (networkConfig) {
+        logger.log('🔍 [setupNetworkInfo] Network config:', {
+          chainId: chainIdDecimal,
+          networkName: networkConfig.chain.name,
+        });
         const client = createPublicClient({
           chain: networkConfig.chain,
           transport: http(networkConfig.rpcUrl),
