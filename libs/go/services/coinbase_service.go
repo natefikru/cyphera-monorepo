@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -108,6 +109,35 @@ func (s *CoinbaseService) CreateWallets(ctx context.Context, workspaceID uuid.UU
 
 		// Create wallet entries for each CDP-supported network
 		for _, network := range cdpNetworks {
+			// Generate default nickname if not provided
+			nickname := req.Nickname
+			if nickname == "" {
+				nickname = "Coinbase Wallet"
+			}
+			
+			logger.Log.Info("Creating wallet with nickname",
+				zap.String("req_nickname", req.Nickname),
+				zap.String("final_nickname", nickname),
+				zap.Int("nickname_length", len(nickname)))
+			
+			// Prepare metadata with default values
+			metadata := map[string]interface{}{
+				"created_via": "coinbase_cdp",
+				"email": req.Email,
+			}
+			// Merge any additional metadata from request
+			if req.Metadata != nil {
+				for k, v := range req.Metadata {
+					metadata[k] = v
+				}
+			}
+			
+			// Convert metadata to JSON bytes
+			metadataBytes, err := json.Marshal(metadata)
+			if err != nil {
+				return fmt.Errorf("failed to marshal metadata: %w", err)
+			}
+			
 			// Create main wallet entry
 			wallet, err := qtx.CreateWallet(ctx, db.CreateWalletParams{
 				WorkspaceID:   workspaceID,
@@ -118,12 +148,24 @@ func (s *CoinbaseService) CreateWallets(ctx context.Context, workspaceID uuid.UU
 					Bytes: network.ID,
 					Valid: true,
 				},
+				Nickname: pgtype.Text{
+					String: nickname,
+					Valid:  true,
+				},
 				IsPrimary: pgtype.Bool{Bool: false, Valid: true},
 				Verified:  pgtype.Bool{Bool: true, Valid: true}, // CDP wallets are pre-verified
+				Metadata:  metadataBytes,
 			})
 			if err != nil {
 				return fmt.Errorf("failed to create wallet for network %s: %w", network.Name, err)
 			}
+			
+			logger.Log.Info("Wallet created",
+				zap.String("wallet_id", wallet.ID.String()),
+				zap.Bool("nickname_valid", wallet.Nickname.Valid),
+				zap.String("nickname_value", wallet.Nickname.String),
+				zap.Bool("metadata_not_nil", wallet.Metadata != nil),
+				zap.Int("metadata_length", len(wallet.Metadata)))
 
 			// Create Coinbase wallet entry
 			_, err = qtx.CreateCoinbaseWallet(ctx, db.CreateCoinbaseWalletParams{

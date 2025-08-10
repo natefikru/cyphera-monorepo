@@ -1,6 +1,8 @@
 export interface CreateCoinbaseWalletRequest {
   email: string;
   wallet_address: string;
+  nickname?: string;
+  metadata?: Record<string, any>;
 }
 
 export interface CoinbaseWallet {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useIsInitialized, useIsSignedIn, useEvmAddress, useSignOut } from '@coinbase/cdp-hooks';
+import { useIsInitialized, useIsSignedIn, useEvmAddress, useSignOut, useCurrentUser } from '@coinbase/cdp-hooks';
 import { AuthButton } from '@coinbase/cdp-react/components/AuthButton';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, Wallet, ArrowLeft } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { coinbaseAPI } from '@/services/cyphera-api/coinbase';
@@ -29,8 +31,22 @@ function LoadingScreen() {
 /**
  * Sign in screen - follows the example pattern
  */
-function SignInScreen() {
+function SignInScreen({ onNicknameChange }: { onNicknameChange: (nickname: string) => void }) {
   const router = useRouter();
+  const [nickname, setNickname] = useState('');
+  
+  // Store nickname in localStorage before CDP auth
+  useEffect(() => {
+    if (nickname) {
+      localStorage.setItem('cdp_wallet_nickname', nickname);
+      console.log('[CDP Creation] Stored wallet nickname in localStorage:', nickname);
+    }
+  }, [nickname]);
+  
+  // Update parent component when nickname changes
+  useEffect(() => {
+    onNicknameChange(nickname);
+  }, [nickname, onNicknameChange]);
   
   return (
     <Card className="w-full max-w-md mx-auto">
@@ -60,10 +76,24 @@ function SignInScreen() {
           </div>
         </div>
         
+        <div className="space-y-2">
+          <Label htmlFor="nickname">Wallet Nickname (Optional)</Label>
+          <Input
+            id="nickname"
+            type="text"
+            placeholder="e.g., My Business Wallet"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Give your wallet a custom name for easy identification
+          </p>
+        </div>
+        
         <div className="text-sm text-muted-foreground">
           <p>After clicking Sign In:</p>
           <ul className="mt-2 ml-4 space-y-1 list-disc">
-            <li>You&apos;ll be prompted to enter your email</li>
+            <li>You&apos;ll be prompted to verify your email</li>
             <li>Enter the verification code sent to your email</li>
             <li>Your wallet will be created automatically</li>
           </ul>
@@ -140,11 +170,20 @@ export function CoinbaseWalletCreation() {
   const { isSignedIn } = useIsSignedIn();
   const { evmAddress } = useEvmAddress();
   const { signOut } = useSignOut();
+  const { currentUser } = useCurrentUser();
   const { accessToken, workspace } = useAuthStore();
   const router = useRouter();
   const [isCreatingWallet, setIsCreatingWallet] = useState(false);
   const [walletCreated, setWalletCreated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [walletNickname, setWalletNickname] = useState('');
+  
+  // Load stored nickname from localStorage on mount
+  useEffect(() => {
+    const storedNickname = localStorage.getItem('cdp_wallet_nickname');
+    if (storedNickname) setWalletNickname(storedNickname);
+    console.log('[CDP Creation] Loaded stored wallet nickname:', storedNickname);
+  }, []);
   
   // Log state for debugging
   useEffect(() => {
@@ -155,8 +194,17 @@ export function CoinbaseWalletCreation() {
       workspaceId: workspace?.id,
       isCreatingWallet,
       walletCreated,
+      accessToken: !!accessToken,
     });
-  }, [isInitialized, isSignedIn, evmAddress, workspace?.id, isCreatingWallet, walletCreated]);
+  }, [isInitialized, isSignedIn, evmAddress, workspace?.id, isCreatingWallet, walletCreated, accessToken]);
+  
+  // Sign out of CDP if app session is gone but CDP is still signed in
+  useEffect(() => {
+    if (!accessToken && isSignedIn) {
+      console.log('[CDP Creation] App session lost but CDP still signed in, signing out of CDP');
+      signOut();
+    }
+  }, [accessToken, isSignedIn, signOut]);
   
   // Handle wallet creation when signed in with address
   useEffect(() => {
@@ -182,12 +230,27 @@ export function CoinbaseWalletCreation() {
             console.log('[CDP Creation] No existing wallets, creating new ones');
           }
           
+          // Get email from CDP authenticated user
+          const cdpEmail = currentUser?.authenticationMethods?.email?.email || '';
+          
           // Create wallets for all active networks
-          console.log('[CDP Creation] Creating wallets for all networks...');
-          await coinbaseAPI.createWallet(workspace.id, {
-            email: 'cdp-user@coinbase.com',
-            wallet_address: evmAddress,
+          console.log('[CDP Creation] Creating wallets for all networks...', {
+            email: cdpEmail,
+            nickname: walletNickname,
+            address: evmAddress
           });
+          
+          // Use stored nickname or fallback
+          const finalNickname = walletNickname || localStorage.getItem('cdp_wallet_nickname') || '';
+          
+          await coinbaseAPI.createWallet(workspace.id, {
+            email: cdpEmail,
+            wallet_address: evmAddress,
+            nickname: finalNickname || '',  // Send empty string instead of undefined
+          });
+          
+          // Clear localStorage after successful creation
+          localStorage.removeItem('cdp_wallet_nickname');
           
           console.log('[CDP Creation] Wallets created successfully');
           toast.success('Coinbase wallets created successfully for all active networks!');
@@ -215,7 +278,7 @@ export function CoinbaseWalletCreation() {
     };
     
     createWallet();
-  }, [isSignedIn, evmAddress, workspace?.id, accessToken, isCreatingWallet, walletCreated, signOut]);
+  }, [isSignedIn, evmAddress, workspace?.id, accessToken, isCreatingWallet, walletCreated, signOut, currentUser, walletNickname]);
   
   // Handle navigation away
   useEffect(() => {
@@ -254,13 +317,18 @@ export function CoinbaseWalletCreation() {
     );
   }
   
+  // Callback to handle nickname from SignInScreen
+  const handleNicknameChange = (nickname: string) => {
+    setWalletNickname(nickname);
+  };
+  
   // Follow the exact pattern from the example ClientApp.tsx
   if (!isInitialized) {
     return <LoadingScreen />;
   }
   
   if (!isSignedIn) {
-    return <SignInScreen />;
+    return <SignInScreen onNicknameChange={handleNicknameChange} />;
   }
   
   if (walletCreated && evmAddress) {
