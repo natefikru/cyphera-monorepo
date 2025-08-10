@@ -1,10 +1,30 @@
 # Cyphera Platform
 
+> ⚠️ **NOTICE:** This repository is temporarily public for the Coinbase Hackathon submission on August 10th, 2025. This is a private project and will return to private status after the hackathon review period.
+
 [![Build Status](https://github.com/your-org/cyphera-api/workflows/CI/badge.svg)](https://github.com/your-org/cyphera-api/actions)
 [![Go Report Card](https://goreportcard.com/badge/github.com/your-org/cyphera-api)](https://goreportcard.com/report/github.com/your-org/cyphera-api)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Cyphera is a comprehensive Web3 payment infrastructure platform that enables merchants to accept cryptocurrency subscriptions with automatic billing through MetaMask delegation. Built as a modern monorepo with Go, Node.js, and Next.js services.
+Cyphera is a next-generation Web3 subscription platform that leverages **Web3Auth Smart Accounts** and **MetaMask's Delegation Toolkit** to enable seamless crypto-native recurring payments. Built as a modern monorepo, Cyphera provides gasless transactions and automated subscription billing with social login capabilities.
+
+## 💡 Why Cyphera?
+
+### The Problem
+Traditional crypto payments require manual wallet interactions for every transaction, making subscriptions impractical. Users face complex wallet setups, high gas fees, and constant transaction approvals - creating friction that prevents mainstream adoption.
+
+### Our Solution
+Cyphera eliminates these barriers by combining best-in-class Web3 infrastructure:
+- **Web3Auth Smart Accounts** enable users to create wallets with their Google or social accounts in seconds
+- **Account Abstraction (ERC-4337)** provides gasless onboarding and transaction sponsorship
+- **MetaMask Delegation Toolkit** automates recurring payments without user interaction
+- **MoonPay Offramp** lets merchants instantly convert crypto revenue to fiat
+- **Multi-chain Support** across Base and Ethereum (BSC and Linea coming soon)
+
+### The Result
+- **For Users:** One-click social login, no gas fees, set-and-forget subscriptions
+- **For Merchants:** Automated billing, instant fiat conversion, global customer reach
+- **For Developers:** Production-ready infrastructure with simple APIs
 
 ## ⚡ Quick Start
 
@@ -26,22 +46,37 @@ npm run dev:all
 
 **🌐 Access Points:**
 - **Web App:** http://localhost:3000
-- **API Server:** http://localhost:8080  
-- **Health Check:** http://localhost:8080/health
+- **API Server:** http://localhost:8000  
+- **Health Check:** http://localhost:8000/health
 
 **📖 For detailed setup instructions:** [Quick Start Guide →](docs/quick-start.md)
 
+## 🎯 Key Features
+
+- **🔐 Web3Auth Smart Accounts** - Social login with Google, Twitter, Discord creating ERC-4337 wallets
+- **⚡ MetaMask Delegation Toolkit** - Automated subscription processing without manual approvals
+- **🚀 Account Abstraction** - Gasless transactions with sponsored gas fees
+- **🔄 Automated Recurring Billing** - Background processor handles subscription renewals automatically
+- **💸 MoonPay Offramp** - Convert crypto earnings to fiat with instant bank transfers
+- **🌐 Multi-Chain Support** - Base and Ethereum in production (BSC and Linea coming soon)
+- **🔗 Future-Ready Integrations** - Prepared for Circle and Coinbase wallet SDKs
+
 ## 🏗️ Architecture
 
-Cyphera consists of multiple integrated microservices:
+Cyphera's monorepo architecture consists of four core services working in harmony:
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
 │   Web Frontend  │    │     Main API    │    │  Delegation     │
-│   (Next.js)     │ ── │   (Go/Gin)      │ ── │  Server         │
-│   Port: 3000    │    │   Port: 8080    │    │  (Node.js/gRPC) │
+│   (Next.js 15)  │ ── │   (Go/Gin)      │ ── │  Server         │
+│   Port: 3000    │    │   Port: 8000    │    │  (Node.js/gRPC) │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
          │                       │                       │
+         │              ┌────────▼────────┐              │
+         │              │  Subscription   │              │
+         │              │   Processor     │              │
+         │              │  (Go/Cron Job)  │              │
+         │              └────────┬────────┘              │
          └───────────────────────┼───────────────────────┘
                                  │
                     ┌────────────▼────────────┐
@@ -54,22 +89,53 @@ Cyphera consists of multiple integrated microservices:
 
 | Service | Technology | Purpose | Port |
 |---------|------------|---------|------|
-| **[Web App](apps/web-app/README.md)** | Next.js 15 | Frontend interface | 3000 |
-| **[Main API](apps/api/README.md)** | Go + Gin | Core business logic | 8080 |
-| **[Delegation Server](apps/delegation-server/README.md)** | Node.js + gRPC | Blockchain operations | 50051 |
-| **[Subscription Processor](apps/subscription-processor/README.md)** | Go | Background billing | - |
+| **[Web App](apps/web-app/)** | Next.js 15 + TypeScript | Customer & merchant dashboard with Web3Auth integration | 3000 |
+| **[Main API](apps/api/)** | Go + Gin | REST API handling auth, subscriptions, and wallet operations | 8000 |
+| **[Delegation Server](apps/delegation-server/)** | Node.js + gRPC | MetaMask delegation & smart account operations | 50051 |
+| **[Subscription Processor](apps/subscription-processor/)** | Go + Cron | Automated billing engine for recurring crypto payments | - |
 
 **📖 For detailed architecture information:** [Architecture Guide →](docs/architecture.md)
+
+## 🔄 Subscription Processor
+
+The subscription processor is a critical component that enables truly automated crypto subscriptions:
+
+### How It Works
+1. **Scheduled Execution** - Runs every hour to check for due subscriptions
+2. **Smart Delegation** - Uses stored MetaMask delegations to process payments
+3. **Automatic Retry** - Handles failed transactions with exponential backoff
+4. **Multi-Chain Support** - Processes subscriptions across all supported networks
+5. **Event Logging** - Comprehensive audit trail for all payment attempts
+
+### Key Features
+- **Zero User Interaction** - Payments process automatically without wallet popups
+- **Gas Optimization** - Batches transactions when possible to reduce costs
+- **Failure Handling** - Automatic retries with merchant notifications
+- **Flexible Billing** - Supports daily, weekly, monthly, and annual cycles
+- **Real-Time Updates** - Webhook notifications for successful/failed payments
+
+### Running the Processor
+```bash
+# Development mode with hot reload
+npm run dev:subscription
+
+# Production build
+make build-subprocessor
+
+# Deploy to AWS Lambda
+make deploy-subscription-processor
+```
 
 ## 🚀 Development Commands
 
 ### Essential Commands
 ```bash
 # Development servers
-npm run dev:all              # Run all services
+npm run dev:all              # Run all services including subscription processor
 npm run dev:web              # Web app only  
 npm run dev:api              # API server only
 npm run dev:delegation       # Delegation server only
+npm run dev:subscription     # Subscription processor only
 
 # Installation & Setup
 npm run install:all          # Install all dependencies
@@ -116,47 +182,91 @@ make gen                   # Regenerate SQLC code
 
 ## 🛠️ Technology Stack
 
+### Web3 & Wallet Infrastructure
+- **🔐 Web3Auth Smart Accounts** - Social login with ERC-4337 account abstraction
+- **⚡ MetaMask Delegation Toolkit** - Automated transaction signing for subscriptions
+- **🔗 Viem & Wagmi** - Type-safe Ethereum interactions
+- **🌐 Multi-Chain Support** - Base and Ethereum (BSC and Linea coming soon)
+- **💳 Account Abstraction** - ERC-4337 implementation for gasless transactions
+- **🚀 Smart Contract Wallets** - Non-custodial wallets with programmable permissions
+
 ### Backend Services
 - **Languages:** Go 1.21+, Node.js 18+
 - **Frameworks:** Gin (REST), gRPC, Express
-- **Database:** PostgreSQL with SQLC
+- **Database:** PostgreSQL 15+ with SQLC for type-safe queries
+- **Background Jobs:** Cron-based subscription processor
 - **Deployment:** AWS Lambda, ECS, Docker
 
 ### Frontend
 - **Framework:** Next.js 15 with App Router
-- **Styling:** Tailwind CSS + shadcn/ui
-- **State:** Zustand
-- **Authentication:** Web3Auth + JWT
-
-### Blockchain
-- **Integration:** MetaMask Delegation Toolkit
-- **Networks:** Ethereum, Polygon, Arbitrum
-- **Libraries:** Viem, Wagmi
-- **Wallets:** Circle Programmable Wallets
+- **Language:** TypeScript with strict mode
+- **Styling:** Tailwind CSS + shadcn/ui components
+- **State Management:** Zustand
+- **Authentication:** Web3Auth + JWT tokens
+- **Wallet Connection:** RainbowKit + Wagmi
 
 ### Infrastructure
 - **Cloud:** AWS (Lambda, ECS, RDS, Secrets Manager)
-- **CI/CD:** GitHub Actions
-- **Monitoring:** CloudWatch, Structured Logging
-- **Development:** Docker Compose, Hot Reload
+- **CI/CD:** GitHub Actions with automated testing
+- **Monitoring:** CloudWatch, Structured Logging with correlation IDs
+- **Development:** Docker Compose, Hot Reload, Air for Go
+
+## 🌟 Core Web3 Technologies
+
+### Web3Auth Smart Accounts
+- **Social Login** - Google, Twitter, Discord, Email authentication
+- **ERC-4337 Account Abstraction** - Smart contract wallets with programmable logic
+- **Non-Custodial Architecture** - Users maintain control of their keys
+- **MPC Technology** - Distributed key generation for enhanced security
+- **Seamless Onboarding** - Web2 UX with Web3 capabilities
+
+### MetaMask Delegation Toolkit
+- **Automated Subscriptions** - No manual approval for recurring payments
+- **Gasless Transactions** - Merchants sponsor gas fees for users
+- **Smart Account Integration** - Full ERC-4337 compatibility
+- **Caveat Enforcers** - Granular permission controls with on-chain enforcement:
+  - **Spending Limits** - Cap maximum transaction amounts per period
+  - **Time Restrictions** - Set expiry dates and time windows for delegations
+  - **Target Contracts** - Restrict interactions to specific smart contracts
+  - **Rate Limiting** - Control transaction frequency to prevent abuse
+  - **Custom Logic** - Implement business-specific rules on-chain
+- **Multi-Chain Support** - Works across all supported networks
+
+### MoonPay (Offramp Integration)
+- **Instant Fiat Conversion** - Convert crypto revenue to USD/EUR/GBP
+- **Bank Transfer Support** - Direct deposits to merchant bank accounts
+- **Compliance Built-in** - KYC/AML checks handled automatically
+- **Global Coverage** - Support for 150+ countries and 30+ currencies
+- **Competitive Rates** - Enterprise pricing for high-volume merchants
+
+## 🚀 Future Integrations
+
+### Circle (Coming Soon)
+- **Programmable Wallets** - Ready to integrate when smart account support is available
+- **Developer-Friendly APIs** - Prepared for Circle's wallet infrastructure
+
+### Coinbase (Coming Soon)
+- **Smart Wallet SDK** - Ready to adopt when ERC-4337 support is released
+- **Base Network Optimization** - Prepared for enhanced Coinbase L2 integration
 
 ## 🔐 Security Features
 
-- **Web3Auth Integration** - Social logins with Web3 wallet creation
-- **JWT Authentication** - Stateless token-based auth
-- **Role-Based Access** - Granular merchant/customer permissions  
-- **Delegation Management** - Secure blockchain operation handling
-- **API Key Authentication** - Service-to-service security
-- **Encryption** - At rest and in transit data protection
+- **Multi-Factor Authentication** - Web3Auth + traditional 2FA
+- **JWT Token Management** - Stateless, secure session handling
+- **Role-Based Access Control** - Granular merchant/customer permissions  
+- **Secure Key Storage** - AWS Secrets Manager for sensitive data
+- **API Key Authentication** - Service-to-service security with rate limiting
+- **End-to-End Encryption** - Data protection at rest and in transit
+- **Audit Logging** - Complete transaction and access history
 
 ## 🌐 Supported Networks
 
 | Network | Mainnet | Testnet | Status |
 |---------|---------|---------|--------|
+| Base | ✅ | Base Sepolia | Production |
 | Ethereum | ✅ | Sepolia | Production |
-| Polygon | ✅ | Mumbai | Production |  
-| Arbitrum | ✅ | Sepolia | Production |
-| Base | 🚧 | Sepolia | Coming Soon |
+| BSC | 🚧 | BSC Testnet | Coming Soon |
+| Linea | 🚧 | Linea Sepolia | Coming Soon |
 
 ## 🤝 Contributing
 
@@ -177,18 +287,30 @@ We welcome contributions! Please see our [Contributing Guide](docs/contributing.
 
 ## 📊 Project Status
 
-- **Version:** 2.0.0 (Monorepo)
-- **Status:** Active Development
+- **Version:** 2.0.0 (Monorepo Architecture)
+- **Status:** Production Ready
 - **License:** MIT
+- **Next.js:** 15.0.0 (App Router)
 - **Node.js:** ≥18.0.0 required
 - **Go:** ≥1.21 required
+- **PostgreSQL:** ≥15.0 required
 
-### Recent Updates
-- ✅ Migrated to Nx monorepo structure
-- ✅ Implemented Web3Auth integration  
-- ✅ Added MetaMask delegation support
-- ✅ Enhanced Circle API integration
-- 🚧 Mobile app development (planned)
+### Recent Milestones
+- ✅ **Monorepo Migration** - Unified codebase with shared libraries
+- ✅ **Web3Auth Smart Accounts** - Social login with ERC-4337 wallets
+- ✅ **Account Abstraction** - Full ERC-4337 implementation for gasless transactions
+- ✅ **MetaMask Delegation** - Automated subscription processing
+- ✅ **Subscription Processor** - Background job system for recurring payments
+- ✅ **Invoice Management** - Automated invoice generation and delivery for subscriptions
+- ✅ **Smart Dunning System** - Intelligent retry logic for failed payments with customer notifications
+- ✅ **Multi-Chain Support** - Base and Ethereum in production (BSC and Linea coming soon)
+- ✅ **MoonPay Integration** - Fiat offramp for merchant payouts
+
+### Upcoming Features
+- 🚧 **EIP-7702 Support** - Native account abstraction for EOAs (Externally Owned Accounts)
+- 🚧 **Coinbase Offramps** - Direct fiat conversion through Coinbase infrastructure
+- 🚧 **Webhook System** - Real-time payment notifications
+- 🚧 **Analytics Dashboard** - Subscription metrics and insights
 
 ## 🆘 Support
 
@@ -201,8 +323,18 @@ We welcome contributions! Please see our [Contributing Guide](docs/contributing.
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## 🤝 Partnership Opportunities
+
+Cyphera is actively seeking partnerships with leading Web3 infrastructure providers. We're particularly interested in:
+- Enhanced wallet infrastructure integrations
+- Layer 2 scaling solutions
+- Cross-chain payment protocols
+- Decentralized identity providers
+
+**Contact:** admin@cypherapay.com
+
 ---
 
-**Built with ❤️ by the Cyphera Team**
+**Built by the Cyphera Team** | [Website](https://cyphera.io) | [Documentation](docs/) | [GitHub](https://github.com/cyphera)
 
-*For the latest updates and detailed documentation, visit our [documentation site](docs/) or check the individual service README files.*
+*Empowering the next generation of Web3 commerce with seamless subscription infrastructure.*
