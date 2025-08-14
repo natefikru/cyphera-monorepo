@@ -91,12 +91,26 @@ export function WalletList({ initialWallets, networks: initialNetworks }: Wallet
     setWallets(initialWallets);
   }, [initialWallets]);
 
-  // Memoize the networks map for performance
+  // Memoize the networks map for performance - create multiple lookup strategies
   const networksMap = useMemo(() => {
-    return initialNetworks.reduce<Record<string, NetworkWithTokensResponse>>((acc, network) => {
-      acc[network.network.id] = network;
-      return acc;
-    }, {});
+    const byId: Record<string, NetworkWithTokensResponse> = {};
+    const byChainId: Record<number, NetworkWithTokensResponse> = {};
+    const byName: Record<string, NetworkWithTokensResponse> = {};
+    
+    initialNetworks.forEach((network) => {
+      // Map by network ID
+      byId[network.network.id] = network;
+      
+      // Map by chain ID for faster lookup
+      if (network.network.chain_id) {
+        byChainId[network.network.chain_id] = network;
+      }
+      
+      // Map by network name (lowercase for case-insensitive matching)
+      byName[network.network.name.toLowerCase()] = network;
+    });
+    
+    return { byId, byChainId, byName };
   }, [initialNetworks]);
 
   // Group wallets by address
@@ -176,11 +190,44 @@ export function WalletList({ initialWallets, networks: initialNetworks }: Wallet
 
           // Get supported networks for this wallet group
           const supportedNetworks = walletGroup.map((wallet) => {
-            const network = wallet.network_id ? networksMap[wallet.network_id] : null;
+            let network: NetworkWithTokensResponse | null = null;
+            
+            // Try to find network by network_id first
+            if (wallet.network_id) {
+              network = networksMap.byId[wallet.network_id] || null;
+            }
+            
+            // If not found and wallet has circle_data, try to find by chain_id
+            if (!network && wallet.circle_data?.chain_id) {
+              network = networksMap.byChainId[wallet.circle_data.chain_id] || null;
+            }
+            
+            // If still not found, try to match by network_type (case-insensitive)
+            if (!network && wallet.network_type) {
+              network = networksMap.byName[wallet.network_type.toLowerCase()] || null;
+            }
+            
+            // Last resort: try to parse network_type as a potential network name variant
+            if (!network && wallet.network_type) {
+              // Handle variations like "base-sepolia", "base_sepolia", etc.
+              const normalizedType = wallet.network_type.toLowerCase()
+                .replace(/[-_]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+              
+              // Try to find a partial match
+              const matchingNetwork = Object.values(networksMap.byName).find(
+                (n) => n.network.name.toLowerCase().includes(normalizedType) ||
+                       normalizedType.includes(n.network.name.toLowerCase())
+              );
+              
+              network = matchingNetwork || null;
+            }
+            
             return {
               wallet,
               network,
-              networkName: network?.network.name || 'Unknown Network',
+              networkName: network?.network.name || wallet.network_type || 'Unknown Network',
             };
           });
 
