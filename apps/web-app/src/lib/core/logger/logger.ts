@@ -49,8 +49,12 @@ transports.push(
   })
 );
 
-// In production, also write to files
-if (process.env.NODE_ENV === 'production') {
+// In production, only write to files if NOT in Vercel/serverless environment
+// Vercel has a read-only file system, so file logging will fail
+const isVercel = process.env.VERCEL || process.env.VERCEL_ENV;
+const isServerless = isVercel || process.env.AWS_LAMBDA_FUNCTION_NAME;
+
+if (process.env.NODE_ENV === 'production' && !isServerless) {
   // Daily rotate file for all logs
   transports.push(
     new DailyRotateFile({
@@ -77,15 +81,34 @@ if (process.env.NODE_ENV === 'production') {
   );
 }
 
-// Create the logger instance
-const logger = winston.createLogger({
+// Create the logger instance configuration
+const loggerConfig: winston.LoggerOptions = {
   level: process.env.LOG_LEVEL || (process.env.NODE_ENV === 'development' ? 'debug' : 'info'),
   levels,
   format,
   transports,
-  exceptionHandlers: [new winston.transports.File({ filename: 'logs/exceptions.log' })],
-  rejectionHandlers: [new winston.transports.File({ filename: 'logs/rejections.log' })],
-});
+};
+
+// Only add file-based exception/rejection handlers if not in serverless environment
+if (!isServerless) {
+  loggerConfig.exceptionHandlers = [new winston.transports.File({ filename: 'logs/exceptions.log' })];
+  loggerConfig.rejectionHandlers = [new winston.transports.File({ filename: 'logs/rejections.log' })];
+} else {
+  // In serverless environments, log exceptions and rejections to console
+  loggerConfig.exceptionHandlers = [
+    new winston.transports.Console({
+      format: format,
+    })
+  ];
+  loggerConfig.rejectionHandlers = [
+    new winston.transports.Console({
+      format: format,
+    })
+  ];
+}
+
+// Create the logger instance
+const logger = winston.createLogger(loggerConfig);
 
 // Export logger instance
 export default logger;
