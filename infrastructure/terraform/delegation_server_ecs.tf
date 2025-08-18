@@ -6,6 +6,19 @@
 #   name = "cyphera/delegation-server/private-key-${var.stage}"
 # }
 
+# Data sources for existing RDS resources
+data "aws_ssm_parameter" "rds_secret_arn" {
+  name = "/cyphera/rds-secret-arn-dev"
+}
+
+data "aws_ssm_parameter" "rds_endpoint" {
+  name = "/cyphera/rds-endpoint-dev"
+}
+
+data "aws_ssm_parameter" "rds_db_name" {
+  name = "/cyphera/rds-db-name-dev"
+}
+
 # --- IAM Role for ECS Task Execution ---
 data "aws_iam_policy_document" "ecs_task_assume_role" {
   statement {
@@ -42,7 +55,10 @@ resource "aws_iam_role_policy" "delegation_server_fetch_config" {
         Action = [
           "secretsmanager:GetSecretValue"
         ]
-        Resource = [aws_secretsmanager_secret.delegation_private_key.arn]
+        Resource = [
+          aws_secretsmanager_secret.delegation_private_key.arn,
+          data.aws_ssm_parameter.rds_secret_arn.value  # The ARN of the RDS secret
+        ]
       },
       {
         Effect = "Allow"
@@ -54,7 +70,10 @@ resource "aws_iam_role_policy" "delegation_server_fetch_config" {
         Resource = [
           aws_ssm_parameter.infura_api_key_arn.arn,
           aws_ssm_parameter.pimlico_api_key_arn.arn,
-          aws_ssm_parameter.delegation_private_key_arn.arn
+          aws_ssm_parameter.delegation_private_key_arn.arn,
+          data.aws_ssm_parameter.rds_secret_arn.arn,
+          data.aws_ssm_parameter.rds_endpoint.arn,
+          data.aws_ssm_parameter.rds_db_name.arn
         ]
       }
     ]
@@ -103,6 +122,14 @@ resource "aws_ecs_task_definition" "delegation_server" {
         }
       }
       secrets = [
+        {
+          name      = "DB_PASSWORD"
+          valueFrom = "${data.aws_ssm_parameter.rds_secret_arn.value}:password::"
+        },
+        {
+          name      = "DB_USER"
+          valueFrom = "${data.aws_ssm_parameter.rds_secret_arn.value}:username::"
+        }
       ],
       environment = [
         { name = "GRPC_PORT", value = "50051" },
@@ -131,6 +158,23 @@ resource "aws_ecs_task_definition" "delegation_server" {
         {
           name  = "PRIVATE_KEY_ARN",
           value = aws_ssm_parameter.delegation_private_key_arn.value
+        },
+        # Database connection parameters from existing AWS resources
+        {
+          name  = "DB_HOST"
+          value = split(":", data.aws_ssm_parameter.rds_endpoint.value)[0]
+        },
+        {
+          name  = "DB_NAME"
+          value = data.aws_ssm_parameter.rds_db_name.value
+        },
+        {
+          name  = "DB_PORT"
+          value = "5432"
+        },
+        {
+          name  = "DB_SSL_MODE"
+          value = "require"  # AWS RDS requires SSL
         }
       ]
     }
@@ -232,7 +276,10 @@ resource "aws_iam_policy" "delegation_server_task_policy" {
           aws_ssm_parameter.infura_api_key_arn.arn,
           aws_ssm_parameter.pimlico_api_key_arn.arn,
           aws_ssm_parameter.delegation_private_key_arn.arn,
-          data.aws_ssm_parameter.delegation_server_alb_dns.arn
+          data.aws_ssm_parameter.delegation_server_alb_dns.arn,
+          data.aws_ssm_parameter.rds_secret_arn.arn,
+          data.aws_ssm_parameter.rds_endpoint.arn,
+          data.aws_ssm_parameter.rds_db_name.arn
         ]
       },
       {
@@ -241,7 +288,8 @@ resource "aws_iam_policy" "delegation_server_task_policy" {
         Resource = [
           aws_ssm_parameter.infura_api_key_arn.value,
           aws_ssm_parameter.pimlico_api_key_arn.value,
-          aws_ssm_parameter.delegation_private_key_arn.value
+          aws_ssm_parameter.delegation_private_key_arn.value,
+          data.aws_ssm_parameter.rds_secret_arn.value  # The ARN of the RDS secret
         ]
       }
     ]

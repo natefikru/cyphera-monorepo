@@ -65,7 +65,7 @@ describe('Database Module', () => {
     
     it('should throw error if no connection string is provided', () => {
       expect(() => initializeDatabase())
-        .toThrow('DATABASE_URL or DATABASE_CONNECTION_STRING environment variable is required');
+        .toThrow('Database connection parameters required. Provide either DATABASE_URL or individual DB_* parameters');
     });
     
     it('should return existing pool if already initialized', () => {
