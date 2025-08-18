@@ -42,7 +42,7 @@ func TestPaymentLinkService_GetBaseURL(t *testing.T) {
 		{
 			name:     "uses default when empty",
 			baseURL:  "",
-			expected: "https://pay.cyphera.com",
+			expected: "https://cypherapay.com/pay",
 		},
 	}
 

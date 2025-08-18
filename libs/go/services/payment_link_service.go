@@ -22,13 +22,13 @@ import (
 type PaymentLinkService struct {
 	queries *db.Queries
 	logger  *zap.Logger
-	baseURL string // Base URL for payment links (e.g., https://pay.cyphera.com)
+	baseURL string // Base URL for payment links (e.g., https://cypherapay.com/pay)
 }
 
 // NewPaymentLinkService creates a new payment link service
 func NewPaymentLinkService(queries *db.Queries, logger *zap.Logger, baseURL string) *PaymentLinkService {
 	if baseURL == "" {
-		baseURL = "https://pay.cyphera.com"
+		baseURL = "https://cypherapay.com/pay"
 	}
 	return &PaymentLinkService{
 		queries: queries,

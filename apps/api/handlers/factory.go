@@ -255,7 +255,7 @@ func CreateDefaultFactory(
 		cmcClient:                     cmcClient,
 		cypheraSmartWalletAddress:     cypheraSmartWalletAddress,
 		cmcAPIKey:                     cmcAPIKey,
-		paymentLinkBaseURL:            "https://pay.cyphera.com",
+		paymentLinkBaseURL:            "https://cypherapay.com/pay",
 		logger:                        logger,
 	}
 }

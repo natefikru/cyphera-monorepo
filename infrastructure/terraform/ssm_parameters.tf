@@ -153,3 +153,85 @@ resource "aws_ssm_parameter" "delegation_private_key_arn" {
     ignore_changes = [value]
   }
 }
+
+# --- Additional Secret ARNs for cyphera-api ---
+
+resource "aws_ssm_parameter" "web3auth_client_id_arn" {
+  name        = "/cyphera/cyphera-api/web3auth-client-id-arn-${var.stage}"
+  description = "ARN of the Web3Auth Client ID secret - ${var.stage}"
+  type        = "String"
+  value       = aws_secretsmanager_secret.web3auth_client_id.arn
+  tags        = local.common_tags
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "web3auth_jwks_endpoint_arn" {
+  name        = "/cyphera/cyphera-api/web3auth-jwks-endpoint-arn-${var.stage}"
+  description = "ARN of the Web3Auth JWKS Endpoint secret - ${var.stage}"
+  type        = "String"
+  value       = aws_secretsmanager_secret.web3auth_jwks_endpoint.arn
+  tags        = local.common_tags
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "web3auth_issuer_arn" {
+  name        = "/cyphera/cyphera-api/web3auth-issuer-arn-${var.stage}"
+  description = "ARN of the Web3Auth Issuer secret - ${var.stage}"
+  type        = "String"
+  value       = aws_secretsmanager_secret.web3auth_issuer.arn
+  tags        = local.common_tags
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "web3auth_audience_arn" {
+  name        = "/cyphera/cyphera-api/web3auth-audience-arn-${var.stage}"
+  description = "ARN of the Web3Auth Audience secret - ${var.stage}"
+  type        = "String"
+  value       = aws_secretsmanager_secret.web3auth_audience.arn
+  tags        = local.common_tags
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "resend_api_key_arn" {
+  name        = "/cyphera/cyphera-api/resend-api-key-arn-${var.stage}"
+  description = "ARN of the Resend API Key secret - ${var.stage}"
+  type        = "String"
+  value       = aws_secretsmanager_secret.resend_api_key.arn
+  tags        = local.common_tags
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "cdp_project_id_arn" {
+  name        = "/cyphera/cyphera-api/cdp-project-id-arn-${var.stage}"
+  description = "ARN of the CDP Project ID secret - ${var.stage}"
+  type        = "String"
+  value       = aws_secretsmanager_secret.cdp_project_id.arn
+  tags        = local.common_tags
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "rpc_api_key_arn" {
+  name        = "/cyphera/cyphera-api/rpc-api-key-arn-${var.stage}"
+  description = "ARN of the RPC API Key secret - ${var.stage}"
+  type        = "String"
+  value       = aws_secretsmanager_secret.rpc_api_key.arn
+  tags        = local.common_tags
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+# Note: email_from_address, email_from_name, and base_url are not needed
+# as they use default values in the code and are not in .env

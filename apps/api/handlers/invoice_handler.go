@@ -287,7 +287,7 @@ func (h *InvoiceHandler) GetInvoicePaymentLink(c *gin.Context) {
 		zap.String("invoice_id", invoiceID.String()))
 
 	c.JSON(http.StatusOK, gin.H{
-		"payment_link_url": fmt.Sprintf("https://pay.cyphera.com/invoice/%s", invoiceID),
+		"payment_link_url": fmt.Sprintf("https://cypherapay.com/pay/invoice/%s", invoiceID),
 		"qr_code_data":     "payment link QR code generation not yet implemented",
 	})
 }

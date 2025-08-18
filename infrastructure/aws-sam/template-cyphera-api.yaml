@@ -1,6 +1,9 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Cyphera API - Minimal Test Deployment
+Description: Cyphera API - Complete Deployment with All Secrets
+
+Conditions:
+  HasRpcApiKey: !Not [!Equals [!Ref ParamRpcApiKeyArn, '']]
 
 Parameters:
   Stage:
@@ -59,6 +62,32 @@ Parameters:
   ParamCoinMarketCapApiKeyArn:
     Type: String
     Description: ARN of the CoinMarketCap API Key Secret in Secrets Manager
+  # --- Additional Secret ARNs for missing services ---
+  ParamPaymentSyncEncryptionKeyArn:
+    Type: String
+    Description: ARN of the Payment Sync Encryption Key Secret in Secrets Manager
+  ParamWeb3AuthClientIdArn:
+    Type: String
+    Description: ARN of the Web3Auth Client ID Secret in Secrets Manager
+  ParamWeb3AuthJwksEndpointArn:
+    Type: String
+    Description: ARN of the Web3Auth JWKS Endpoint Secret in Secrets Manager
+  ParamWeb3AuthIssuerArn:
+    Type: String
+    Description: ARN of the Web3Auth Issuer Secret in Secrets Manager
+  ParamWeb3AuthAudienceArn:
+    Type: String
+    Description: ARN of the Web3Auth Audience Secret in Secrets Manager
+  ParamResendApiKeyArn:
+    Type: String
+    Description: ARN of the Resend API Key Secret in Secrets Manager
+  ParamCdpProjectIdArn:
+    Type: String
+    Description: ARN of the CDP Project ID Secret in Secrets Manager
+  ParamRpcApiKeyArn:
+    Type: String
+    Description: ARN of the RPC API Key Secret in Secrets Manager (optional)
+    Default: ''
 
 Globals:
   Function:
@@ -90,6 +119,15 @@ Globals:
         CORS_ALLOWED_HEADERS: !Ref ParamCorsAllowedHeaders
         CORS_EXPOSED_HEADERS: !Ref ParamCorsExposedHeaders
         CORS_ALLOW_CREDENTIALS: !Ref ParamCorsAllowCredentials
+        # --- Additional Secret ARNs ---
+        PAYMENT_SYNC_ENCRYPTION_KEY_ARN: !Ref ParamPaymentSyncEncryptionKeyArn
+        WEB3AUTH_CLIENT_ID_ARN: !Ref ParamWeb3AuthClientIdArn
+        WEB3AUTH_JWKS_ENDPOINT_ARN: !Ref ParamWeb3AuthJwksEndpointArn
+        WEB3AUTH_ISSUER_ARN: !Ref ParamWeb3AuthIssuerArn
+        WEB3AUTH_AUDIENCE_ARN: !Ref ParamWeb3AuthAudienceArn
+        RESEND_API_KEY_ARN: !Ref ParamResendApiKeyArn
+        CDP_PROJECT_ID_ARN: !Ref ParamCdpProjectIdArn
+        RPC_API_KEY_ARN: !Ref ParamRpcApiKeyArn
     VpcConfig: # Reference new parameters
       SecurityGroupIds:
         - !Ref LambdaSecurityGroupId
@@ -120,6 +158,17 @@ Resources:
                 - !Ref ParamCircleApiKeyArn
                 - !Ref ParamCoinMarketCapApiKeyArn
                 - !Ref ParamRdsSecretArn
+                - !Ref ParamPaymentSyncEncryptionKeyArn
+                - !Ref ParamWeb3AuthClientIdArn
+                - !Ref ParamWeb3AuthJwksEndpointArn
+                - !Ref ParamWeb3AuthIssuerArn
+                - !Ref ParamWeb3AuthAudienceArn
+                - !Ref ParamResendApiKeyArn
+                - !Ref ParamCdpProjectIdArn
+                - !If
+                  - HasRpcApiKey
+                  - !Ref ParamRpcApiKeyArn
+                  - !Ref AWS::NoValue
         # Policy to read SSM parameters (Ensure this covers the ARN params too)
         - SSMParameterReadPolicy:
             ParameterName: !Sub "/cyphera/*-${Stage}"

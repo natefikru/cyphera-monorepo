@@ -105,4 +105,136 @@ resource "aws_secretsmanager_secret_version" "delegation_private_key_version" {
       secret_string,
     ]
   }
+}
+
+# --- Additional Secrets for cyphera-api ---
+
+# Web3Auth Configuration
+resource "aws_secretsmanager_secret" "web3auth_client_id" {
+  name        = "/cyphera/cyphera-api/web3auth-client-id-${var.stage}"
+  description = "Web3Auth Client ID for Cyphera API - ${var.stage}"
+  tags = {
+    Environment = var.stage
+    Project     = "Cyphera"
+    Service     = "cyphera-api"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "web3auth_client_id_version" {
+  secret_id     = aws_secretsmanager_secret.web3auth_client_id.id
+  secret_string = var.web3auth_client_id_value
+  lifecycle {
+    ignore_changes = [secret_string]
+  }
+}
+
+resource "aws_secretsmanager_secret" "web3auth_jwks_endpoint" {
+  name        = "/cyphera/cyphera-api/web3auth-jwks-endpoint-${var.stage}"
+  description = "Web3Auth JWKS Endpoint for Cyphera API - ${var.stage}"
+  tags = {
+    Environment = var.stage
+    Project     = "Cyphera"
+    Service     = "cyphera-api"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "web3auth_jwks_endpoint_version" {
+  secret_id     = aws_secretsmanager_secret.web3auth_jwks_endpoint.id
+  secret_string = var.web3auth_jwks_endpoint_value
+  lifecycle {
+    ignore_changes = [secret_string]
+  }
+}
+
+resource "aws_secretsmanager_secret" "web3auth_issuer" {
+  name        = "/cyphera/cyphera-api/web3auth-issuer-${var.stage}"
+  description = "Web3Auth Issuer for Cyphera API - ${var.stage}"
+  tags = {
+    Environment = var.stage
+    Project     = "Cyphera"
+    Service     = "cyphera-api"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "web3auth_issuer_version" {
+  secret_id     = aws_secretsmanager_secret.web3auth_issuer.id
+  secret_string = var.web3auth_issuer_value
+  lifecycle {
+    ignore_changes = [secret_string]
+  }
+}
+
+resource "aws_secretsmanager_secret" "web3auth_audience" {
+  name        = "/cyphera/cyphera-api/web3auth-audience-${var.stage}"
+  description = "Web3Auth Audience for Cyphera API - ${var.stage}"
+  tags = {
+    Environment = var.stage
+    Project     = "Cyphera"
+    Service     = "cyphera-api"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "web3auth_audience_version" {
+  secret_id     = aws_secretsmanager_secret.web3auth_audience.id
+  secret_string = var.web3auth_audience_value
+  lifecycle {
+    ignore_changes = [secret_string]
+  }
+}
+
+# Email Service
+resource "aws_secretsmanager_secret" "resend_api_key" {
+  name        = "/cyphera/cyphera-api/resend-api-key-${var.stage}"
+  description = "Resend API Key for Cyphera API - ${var.stage}"
+  tags = {
+    Environment = var.stage
+    Project     = "Cyphera"
+    Service     = "cyphera-api"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "resend_api_key_version" {
+  secret_id     = aws_secretsmanager_secret.resend_api_key.id
+  secret_string = var.resend_api_key_value
+  lifecycle {
+    ignore_changes = [secret_string]
+  }
+}
+
+# Coinbase CDP
+resource "aws_secretsmanager_secret" "cdp_project_id" {
+  name        = "/cyphera/cyphera-api/cdp-project-id-${var.stage}"
+  description = "Coinbase CDP Project ID for Cyphera API - ${var.stage}"
+  tags = {
+    Environment = var.stage
+    Project     = "Cyphera"
+    Service     = "cyphera-api"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "cdp_project_id_version" {
+  secret_id     = aws_secretsmanager_secret.cdp_project_id.id
+  secret_string = var.cdp_project_id_value
+  lifecycle {
+    ignore_changes = [secret_string]
+  }
+}
+
+# RPC API Key (optional)
+resource "aws_secretsmanager_secret" "rpc_api_key" {
+  name        = "/cyphera/cyphera-api/rpc-api-key-${var.stage}"
+  description = "RPC API Key for Cyphera API - ${var.stage}"
+  tags = {
+    Environment = var.stage
+    Project     = "Cyphera"
+    Service     = "cyphera-api"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "rpc_api_key_version" {
+  secret_id     = aws_secretsmanager_secret.rpc_api_key.id
+  secret_string = var.rpc_api_key_value
+  lifecycle {
+    ignore_changes = [secret_string]
+  }
 } 

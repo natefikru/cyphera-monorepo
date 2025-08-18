@@ -1,0 +1,44 @@
+# Example Terraform Variables File
+# Copy this to terraform.tfvars and fill in your actual values
+# IMPORTANT: Never commit terraform.tfvars to version control!
+
+stage = "dev"  # or "prod"
+
+# ===============================================
+# API Keys and Secrets (Sensitive)
+# ===============================================
+
+# Circle API
+circle_api_key_value = "YOUR_CIRCLE_API_KEY_HERE"
+
+# CoinMarketCap API
+coin_market_cap_api_key_value = "YOUR_CMC_API_KEY_HERE"
+
+# Web3Auth Configuration
+web3auth_client_id_value = "YOUR_WEB3AUTH_CLIENT_ID"
+web3auth_audience_value = "YOUR_WEB3AUTH_AUDIENCE"  # Usually same as client_id
+
+# Email Service
+resend_api_key_value = "YOUR_RESEND_API_KEY"
+
+# Coinbase CDP
+cdp_project_id_value = "YOUR_CDP_PROJECT_ID"
+
+# Blockchain Services
+infura_api_key_value = "YOUR_INFURA_API_KEY"
+pimlico_api_key_value = "YOUR_PIMLICO_API_KEY"
+rpc_api_key_value = "YOUR_RPC_API_KEY"  # Optional
+
+# Delegation Server
+delegation_private_key_value = "YOUR_DELEGATION_PRIVATE_KEY"
+
+# Payment Sync Encryption
+payment_sync_encryption_key_value = "YOUR_32_BYTE_HEX_KEY"  # Generate with: openssl rand -hex 32
+
+# ===============================================
+# Optional Configuration (Override defaults)
+# ===============================================
+
+# email_from_address = "noreply@yourdomain.com"
+# email_from_name = "Your Company"
+# base_url = "https://pay.yourdomain.com"

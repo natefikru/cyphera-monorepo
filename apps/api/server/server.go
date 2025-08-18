@@ -331,7 +331,7 @@ func InitializeHandlers() {
 	}
 	baseURL := os.Getenv("BASE_URL")
 	if baseURL == "" {
-		baseURL = "https://pay.cyphera.com"
+		baseURL = "https://cypherapay.com"
 	}
 	rpcAPIKey := os.Getenv("RPC_API_KEY")
 	if rpcAPIKey == "" {
@@ -379,7 +379,7 @@ func InitializeHandlers() {
 	// Note: Stripe services are now configured per-workspace dynamically,
 	// no global Stripe service configuration needed
 	paymentSyncHandler = handlers.NewPaymentSyncHandlers(commonServices, paymentSyncClient)
-	
+
 	// Payments handler
 	paymentsHandler = handlerFactory.NewPaymentsHandler()
 

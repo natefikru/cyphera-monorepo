@@ -100,4 +100,57 @@ variable "payment_sync_encryption_key_value" {
   default     = ""
 }
 
+# ===============================================
+# Additional Secret Variables for API
+# ===============================================
+
+variable "web3auth_client_id_value" {
+  description = "Web3Auth Client ID (only used for initial set, then ignored)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "web3auth_jwks_endpoint_value" {
+  description = "Web3Auth JWKS Endpoint URL (only used for initial set, then ignored)"
+  type        = string
+  sensitive   = true
+  default     = "https://api-auth.web3auth.io/jwks"
+}
+
+variable "web3auth_issuer_value" {
+  description = "Web3Auth Issuer URL (only used for initial set, then ignored)"
+  type        = string
+  sensitive   = true
+  default     = "https://api-auth.web3auth.io"
+}
+
+variable "web3auth_audience_value" {
+  description = "Web3Auth Audience (only used for initial set, then ignored)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "resend_api_key_value" {
+  description = "Resend API Key for email service (only used for initial set, then ignored)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "cdp_project_id_value" {
+  description = "Coinbase CDP Project ID (only used for initial set, then ignored)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "rpc_api_key_value" {
+  description = "RPC API Key for blockchain service (only used for initial set, then ignored)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 # ACM / Route53 Variables 

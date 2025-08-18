@@ -34,6 +34,17 @@ PARAM_CORS_METHODS_NAME="/cyphera/cors/allowed-methods-${STAGE}"
 PARAM_CORS_HEADERS_NAME="/cyphera/cors/allowed-headers-${STAGE}"
 PARAM_CORS_EXPOSED_HEADERS_NAME="/cyphera/cors/exposed-headers-${STAGE}"
 PARAM_CORS_CREDENTIALS_NAME="/cyphera/cors/allow-credentials-${STAGE}"
+# Additional secret ARNs
+PARAM_PAYMENT_SYNC_ENCRYPTION_KEY_ARN_NAME="/cyphera/payment-sync-encryption-key-arn-${STAGE}"
+PARAM_WEB3AUTH_CLIENT_ID_ARN_NAME="/cyphera/cyphera-api/web3auth-client-id-arn-${STAGE}"
+PARAM_WEB3AUTH_JWKS_ENDPOINT_ARN_NAME="/cyphera/cyphera-api/web3auth-jwks-endpoint-arn-${STAGE}"
+PARAM_WEB3AUTH_ISSUER_ARN_NAME="/cyphera/cyphera-api/web3auth-issuer-arn-${STAGE}"
+PARAM_WEB3AUTH_AUDIENCE_ARN_NAME="/cyphera/cyphera-api/web3auth-audience-arn-${STAGE}"
+PARAM_RESEND_API_KEY_ARN_NAME="/cyphera/cyphera-api/resend-api-key-arn-${STAGE}"
+PARAM_CDP_PROJECT_ID_ARN_NAME="/cyphera/cyphera-api/cdp-project-id-arn-${STAGE}"
+PARAM_RPC_API_KEY_ARN_NAME="/cyphera/cyphera-api/rpc-api-key-arn-${STAGE}"
+# Note: email_from_address, email_from_name, and base_url parameters removed
+# They use default values in code and are not in .env
 
 # 4. Fetch Parameter/Secret Values from AWS
 echo "Fetching parameters from AWS..."
@@ -58,6 +69,15 @@ PARAM_CORS_METHODS_VALUE=$(fetch_ssm_param "${PARAM_CORS_METHODS_NAME}")
 PARAM_CORS_HEADERS_VALUE=$(fetch_ssm_param "${PARAM_CORS_HEADERS_NAME}")
 PARAM_CORS_EXPOSED_HEADERS_VALUE=$(fetch_ssm_param "${PARAM_CORS_EXPOSED_HEADERS_NAME}")
 PARAM_CORS_CREDENTIALS_VALUE=$(fetch_ssm_param "${PARAM_CORS_CREDENTIALS_NAME}")
+# Fetch additional secret ARNs
+PARAM_PAYMENT_SYNC_ENCRYPTION_KEY_ARN_VALUE=$(fetch_ssm_param "${PARAM_PAYMENT_SYNC_ENCRYPTION_KEY_ARN_NAME}")
+PARAM_WEB3AUTH_CLIENT_ID_ARN_VALUE=$(fetch_ssm_param "${PARAM_WEB3AUTH_CLIENT_ID_ARN_NAME}")
+PARAM_WEB3AUTH_JWKS_ENDPOINT_ARN_VALUE=$(fetch_ssm_param "${PARAM_WEB3AUTH_JWKS_ENDPOINT_ARN_NAME}")
+PARAM_WEB3AUTH_ISSUER_ARN_VALUE=$(fetch_ssm_param "${PARAM_WEB3AUTH_ISSUER_ARN_NAME}")
+PARAM_WEB3AUTH_AUDIENCE_ARN_VALUE=$(fetch_ssm_param "${PARAM_WEB3AUTH_AUDIENCE_ARN_NAME}")
+PARAM_RESEND_API_KEY_ARN_VALUE=$(fetch_ssm_param "${PARAM_RESEND_API_KEY_ARN_NAME}")
+PARAM_CDP_PROJECT_ID_ARN_VALUE=$(fetch_ssm_param "${PARAM_CDP_PROJECT_ID_ARN_NAME}")
+PARAM_RPC_API_KEY_ARN_VALUE=$(fetch_ssm_param "${PARAM_RPC_API_KEY_ARN_NAME}")
 
 echo "Successfully fetched all parameters."
 
@@ -79,6 +99,14 @@ OVERRIDES="${OVERRIDES} ParamCorsAllowedMethods=${PARAM_CORS_METHODS_VALUE}"
 OVERRIDES="${OVERRIDES} ParamCorsAllowedHeaders=${PARAM_CORS_HEADERS_VALUE}"
 OVERRIDES="${OVERRIDES} ParamCorsExposedHeaders=${PARAM_CORS_EXPOSED_HEADERS_VALUE}"
 OVERRIDES="${OVERRIDES} ParamCorsAllowCredentials=${PARAM_CORS_CREDENTIALS_VALUE}"
+OVERRIDES="${OVERRIDES} ParamPaymentSyncEncryptionKeyArn=${PARAM_PAYMENT_SYNC_ENCRYPTION_KEY_ARN_VALUE}"
+OVERRIDES="${OVERRIDES} ParamWeb3AuthClientIdArn=${PARAM_WEB3AUTH_CLIENT_ID_ARN_VALUE}"
+OVERRIDES="${OVERRIDES} ParamWeb3AuthJwksEndpointArn=${PARAM_WEB3AUTH_JWKS_ENDPOINT_ARN_VALUE}"
+OVERRIDES="${OVERRIDES} ParamWeb3AuthIssuerArn=${PARAM_WEB3AUTH_ISSUER_ARN_VALUE}"
+OVERRIDES="${OVERRIDES} ParamWeb3AuthAudienceArn=${PARAM_WEB3AUTH_AUDIENCE_ARN_VALUE}"
+OVERRIDES="${OVERRIDES} ParamResendApiKeyArn=${PARAM_RESEND_API_KEY_ARN_VALUE}"
+OVERRIDES="${OVERRIDES} ParamCdpProjectIdArn=${PARAM_CDP_PROJECT_ID_ARN_VALUE}"
+OVERRIDES="${OVERRIDES} ParamRpcApiKeyArn=${PARAM_RPC_API_KEY_ARN_VALUE}"
 
 # DeploymentBucketName is passed via --s3-bucket, not parameter override
 
