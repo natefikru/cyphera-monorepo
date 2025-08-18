@@ -1,6 +1,11 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "paths": {}
-  }
+    "paths": {
+      "@cyphera/delegation": ["../../libs/ts/delegation/dist"],
+      "@cyphera/delegation/*": ["../../libs/ts/delegation/dist/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "test", "**/*.test.ts", "**/*.spec.ts"]
 }

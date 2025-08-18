@@ -92,7 +92,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cross-Origin-Opener-Policy',
-            value: 'same-origin-allow-popups',
+            value: 'unsafe-none', // Changed from 'same-origin-allow-popups' to fix Web3Auth issues
           },
           {
             key: 'Cross-Origin-Embedder-Policy',
