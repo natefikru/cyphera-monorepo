@@ -4,6 +4,10 @@ import type { AccountRequest, AccountAccessResponse } from '@/types/account';
 import { logger } from '@/lib/core/logger/logger';
 import { UnifiedSessionService } from '@/lib/auth/session/unified-session';
 
+// Export runtime configuration to ensure proper handling in Vercel
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 /**
  * POST /api/auth/signin
  * Server-side Web3Auth signin endpoint that can access the CYPHERA_API_KEY
@@ -98,4 +102,33 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : 'Failed to sign in';
     return NextResponse.json({ error: message }, { status: 500 });
   }
+}
+
+/**
+ * GET /api/auth/signin
+ * Return method not allowed with helpful message
+ */
+export async function GET() {
+  return NextResponse.json(
+    { 
+      error: 'Method not allowed', 
+      message: 'This endpoint only accepts POST requests for signin' 
+    }, 
+    { status: 405 }
+  );
+}
+
+/**
+ * OPTIONS /api/auth/signin
+ * Handle CORS preflight requests
+ */
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 200,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    },
+  });
 }

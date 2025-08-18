@@ -18,6 +18,33 @@ const queryClient = new QueryClient();
 const clientId = process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID || '';
 const pimlicoApiKey = process.env.NEXT_PUBLIC_PIMLICO_API_KEY || '';
 
+// Get Web3Auth network from environment variable
+const getWeb3AuthNetwork = () => {
+  const network = process.env.NEXT_PUBLIC_WEB3AUTH_NETWORK || 'SAPPHIRE_MAINNET';
+  
+  // Map string to Web3Auth network constant
+  switch (network.toUpperCase()) {
+    case 'MAINNET':
+      return WEB3AUTH_NETWORK.MAINNET;
+    case 'TESTNET':
+      return WEB3AUTH_NETWORK.TESTNET;
+    case 'CYAN':
+      return WEB3AUTH_NETWORK.CYAN;
+    case 'AQUA':
+      return WEB3AUTH_NETWORK.AQUA;
+    case 'SAPPHIRE_DEVNET':
+      return WEB3AUTH_NETWORK.SAPPHIRE_DEVNET;
+    case 'SAPPHIRE_MAINNET':
+      return WEB3AUTH_NETWORK.SAPPHIRE_MAINNET;
+    default:
+      logger.warn(`⚠️ Unknown Web3Auth network: ${network}, falling back to SAPPHIRE_MAINNET`);
+      return WEB3AUTH_NETWORK.SAPPHIRE_MAINNET;
+  }
+};
+
+const web3AuthNetwork = getWeb3AuthNetwork();
+logger.log(`🔐 Using Web3Auth network: ${process.env.NEXT_PUBLIC_WEB3AUTH_NETWORK || 'SAPPHIRE_MAINNET'}`);
+
 if (!pimlicoApiKey) {
   logger.warn('⚠️ NEXT_PUBLIC_PIMLICO_API_KEY is not set. Account Abstraction features will be disabled.');
 }
@@ -104,7 +131,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
         const web3AuthContextConfig: Web3AuthContextConfig = {
           web3AuthOptions: {
             clientId,
-            web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
+            web3AuthNetwork, // Use network from environment variable
             ssr: false,
             // Set defaultChainId to ensure the RPC provider starts with the correct chain
             ...(defaultChainId && { defaultChainId }),
@@ -155,7 +182,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
         const fallbackConfig: Web3AuthContextConfig = {
           web3AuthOptions: {
             clientId,
-            web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
+            web3AuthNetwork, // Use network from environment variable
             ssr: false,
           },
         };
