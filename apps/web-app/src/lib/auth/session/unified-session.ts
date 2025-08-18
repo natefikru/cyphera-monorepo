@@ -1,27 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';
-
-// Use edge-compatible logger for Edge Runtime compatibility
-let logger: any;
-
-// Dynamically import the appropriate logger based on runtime context
-try {
-  // Try to import regular logger first (for server-side usage)
-  logger = require('@/lib/core/logger/logger-utils').logger;
-} catch {
-  // Fallback to edge logger for middleware/edge runtime
-  try {
-    logger = require('@/lib/core/logger/edge-logger').logger;
-  } catch {
-    // Final fallback to console if both fail
-    logger = {
-      info: console.log,
-      warn: console.warn,
-      error: console.error,
-      debug: console.log,
-    };
-  }
-}
+import { logger } from '@/lib/core/logger/edge-logger';
 
 // Session Types
 export type UserType = 'merchant' | 'customer';
@@ -287,7 +266,7 @@ export class UnifiedSessionService {
       const decoded = Buffer.from(value, 'base64').toString('utf-8');
       return JSON.parse(decoded) as Session;
     } catch (error) {
-      logger.error('Failed to decode session', error);
+      logger.error('Failed to decode session', { error });
       return null;
     }
   }
