@@ -91,24 +91,31 @@ healthImpl.addToServer(server);
 // --- Done Setting up Health Check --- 
 
 // Function to start the server - exported for backward compatibility
-export function startServer() {
-  // Bind and start the server
-  server.bindAsync(
-    config.serverAddress,
-    grpc.ServerCredentials.createInsecure(),
-    (err, port) => {
-      if (err) {
-        logger.error(`Failed to bind server: ${err}`)
-        return
+export function startServer(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    // Bind and start the server
+    server.bindAsync(
+      config.serverAddress,
+      grpc.ServerCredentials.createInsecure(),
+      (err, port) => {
+        if (err) {
+          logger.error(`Failed to bind server: ${err}`)
+          reject(err)
+          return
+        }
+        // Note: server.start() is deprecated and no longer needed in newer versions
+        // The server starts automatically after successful binding
+        logger.info(`Delegation server running on ${config.serverAddress}`)
+        resolve()
       }
-      server.start()
-      logger.info(`Delegation server running on ${config.serverAddress}`)
-    }
-  )
+    )
+  })
+}
 
-  // Handle graceful shutdown
-  process.on('SIGINT', async () => {
-    logger.info('Received SIGINT. Shutting down gracefully...')
+// Setup graceful shutdown handlers
+function setupShutdownHandlers() {
+  const shutdown = async () => {
+    logger.info('Shutting down gracefully...')
     server.tryShutdown(async () => {
       try {
         await closeDatabase();
@@ -119,21 +126,38 @@ export function startServer() {
       logger.info('Server shut down successfully')
       process.exit(0)
     })
-  })
+  }
+
+  process.on('SIGINT', shutdown)
+  process.on('SIGTERM', shutdown)
 }
 
 // Start the server directly when the file is executed
 if (require.main === module) {
-  logEnvironmentVariables();
-  
-  // Initialize database connection before starting server
-  try {
-    initializeDatabase();
-    logger.info('Database connection initialized');
-  } catch (error) {
-    logger.error('Failed to initialize database connection:', error);
-    process.exit(1);
-  }
-  
-  startServer();
+  (async () => {
+    try {
+      logEnvironmentVariables();
+      
+      // Initialize database connection before starting server
+      initializeDatabase();
+      logger.info('Database connection initialized');
+      
+      // Setup shutdown handlers
+      setupShutdownHandlers();
+      
+      // Start the server and wait for it to bind
+      await startServer();
+      
+      // Keep the process alive
+      // The server is now running and will stay alive until it receives a shutdown signal
+      logger.info('Server is ready to accept connections');
+      
+      // Keep the main thread alive by preventing Node.js from exiting
+      // This is important for containerized environments
+      process.stdin.resume();
+    } catch (error) {
+      logger.error('Failed to start server:', error);
+      process.exit(1);
+    }
+  })();
 } 
