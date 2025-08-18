@@ -38,6 +38,5 @@ RUN npm prune --omit=dev
 EXPOSE 50051
 
 # Define the command to run your application
-# Use 'dist/index.js' assuming your build step outputs here.
-# Adjust if your entry point is different (e.g., server.js, dist/server.js).
+# The dist folder is in the current WORKDIR (/usr/src/app/apps/delegation-server)
 CMD ["node", "dist/index.js"] 
