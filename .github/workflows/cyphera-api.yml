@@ -16,7 +16,7 @@ env:
   GO_VERSION: '1.23'
   AWS_REGION: us-east-1
   STAGE: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
-  TEMPLATE_FILE: deployment/template-cyphera-api.yaml
+  TEMPLATE_FILE: infrastructure/aws-sam/template-cyphera-api.yaml
 
 jobs:
   test:
