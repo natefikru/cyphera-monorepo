@@ -1,13 +1,12 @@
 {
   "version": 2,
-  "buildCommand": "cd libs/ts/delegation && npm install && npm run build && cd ../../../apps/web-app && rm -rf node_modules/@cyphera/delegation && mkdir -p node_modules/@cyphera && cp -r ../../libs/ts/delegation node_modules/@cyphera/delegation && npm run build",
-  "outputDirectory": "apps/web-app/.next",
-  "installCommand": "cd apps/web-app && npm install --legacy-peer-deps",
-  "devCommand": "cd apps/web-app && npm run dev",
   "framework": "nextjs",
+  "rootDirectory": "apps/web-app",
+  "buildCommand": "cd ../../libs/ts/delegation && npm install && npm run build && cd ../../../apps/web-app && rm -rf node_modules/@cyphera/delegation && mkdir -p node_modules/@cyphera && cp -r ../../libs/ts/delegation node_modules/@cyphera/delegation && npm run build",
+  "outputDirectory": ".next",
+  "installCommand": "npm install --legacy-peer-deps",
   "regions": ["iad1"],
   "env": {
-    "NEXT_TELEMETRY_DISABLED": "1",
-    "NODE_VERSION": "20.18.2"
+    "NEXT_TELEMETRY_DISABLED": "1"
   }
 }
