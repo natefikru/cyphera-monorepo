@@ -199,6 +199,12 @@ sam-build-processor:
 		$(GO) build -o ./apps/subscription-processor/bootstrap ./apps/subscription-processor/cmd/main.go
 
 # Individual Lambda function build targets for GitHub Actions
+build-MainFunction:
+	@echo "🔨 Building MainFunction for SAM..."
+	@mkdir -p $(ARTIFACTS_DIR)
+	@GOOS=linux GOARCH=amd64 CGO_ENABLED=0 \
+		$(GO) build -o $(ARTIFACTS_DIR)/bootstrap ./apps/api/cmd/main/main.go
+
 build-WebhookReceiverFunction:
 	@echo "🔨 Building WebhookReceiverFunction for SAM..."
 	@mkdir -p $(ARTIFACTS_DIR)
