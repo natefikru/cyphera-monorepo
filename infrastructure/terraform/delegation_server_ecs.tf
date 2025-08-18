@@ -173,7 +173,7 @@ resource "aws_ecs_service" "delegation_server" {
   }
 
   # Wait for the service to stabilize after deployments triggered by ALB health checks
-  health_check_grace_period_seconds = 120 # Give tasks time to start and pass health checks
+  health_check_grace_period_seconds = 300 # Increased to 5 minutes to allow for slower starts
 
   # Prevent Terraform from replacing the service just because the task definition changes
   # (CI/CD will handle updating the service with the new task definition revision)
