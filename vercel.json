@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "cd apps/web-app && npm run build",
+  "buildCommand": "cd ../../libs/ts/delegation && npm install && npm run build && cd ../../../apps/web-app && mkdir -p node_modules/@cyphera && cp -r ../../libs/ts/delegation node_modules/@cyphera/ && npm run build",
   "outputDirectory": "apps/web-app/.next",
   "installCommand": "cd apps/web-app && npm install --legacy-peer-deps",
   "devCommand": "cd apps/web-app && npm run dev",

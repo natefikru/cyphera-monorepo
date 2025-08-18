@@ -114,3 +114,4 @@ apps/api/main
 main
 moonpay-demo-integrations/
 cdp-app-dev/
+.vercel

@@ -1,0 +1,25 @@
+# Ignore everything except apps/web-app and libs/ts/delegation
+/*
+!/apps
+/apps/*
+!/apps/web-app
+!/libs
+/libs/*
+!/libs/ts
+/libs/ts/*
+!/libs/ts/delegation
+
+# But still ignore node_modules and other build artifacts
+/apps/web-app/node_modules
+/apps/web-app/.next
+/apps/web-app/.turbo
+/apps/web-app/out
+/apps/web-app/.vercel
+/apps/web-app/*.log
+/apps/web-app/.DS_Store
+/libs/ts/delegation/node_modules
+/libs/ts/delegation/dist
+
+# Also include the root vercel.json
+!/vercel.json
+!/.vercelignore
