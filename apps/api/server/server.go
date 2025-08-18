@@ -238,6 +238,15 @@ func InitializeHandlers() {
 		logger.Log.Info("Successfully retrieved Resend API Key")
 	}
 
+	// --- RPC API Key (Infura) ---
+	rpcAPIKey, err := secretsClient.GetSecretString(ctx, "RPC_API_KEY_ARN", "RPC_API_KEY")
+	if err != nil || rpcAPIKey == "" {
+		logger.Log.Warn("Failed to get RPC API Key. Blockchain service functionality will be limited.", zap.Error(err))
+		rpcAPIKey = "" // Allow initialization but blockchain features will be disabled
+	} else {
+		logger.Log.Info("Successfully retrieved RPC API Key")
+	}
+
 	// --- Database Pool Initialization ---
 	// Parse the DSN configuration first
 	poolConfig, err := pgxpool.ParseConfig(dsn)
@@ -333,10 +342,13 @@ func InitializeHandlers() {
 	if baseURL == "" {
 		baseURL = "https://cypherapay.com"
 	}
-	// by default this is an infura key
-	rpcAPIKey := os.Getenv("RPC_API_KEY")
+	// Check if RPC_API_KEY is set from environment (for local development)
+	// If not, it will be fetched from AWS Secrets Manager above
 	if rpcAPIKey == "" {
-		logger.Warn("RPC_API_KEY not set, blockchain service functionality may be limited")
+		rpcAPIKey = os.Getenv("RPC_API_KEY")
+		if rpcAPIKey == "" {
+			logger.Warn("RPC_API_KEY not set, blockchain service functionality may be limited")
+		}
 	}
 
 	// Create the handler factory with all dependencies
