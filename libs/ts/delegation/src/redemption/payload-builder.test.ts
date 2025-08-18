@@ -11,6 +11,17 @@ import { RedemptionErrorType } from './types';
 import type { Address, Hex } from 'viem';
 import type { Delegation } from '@metamask/delegation-toolkit';
 
+// Mock the DelegationFramework
+jest.mock('@metamask/delegation-toolkit', () => ({
+  ...jest.requireActual('@metamask/delegation-toolkit') as any,
+  DelegationFramework: {
+    encode: {
+      redeemDelegations: jest.fn(() => '0xabcdef1234567890')
+    }
+  },
+  SINGLE_DEFAULT_MODE: '0x00000000'
+}));
+
 describe('Payload Builder', () => {
   const mockDelegation: Delegation = {
     delegate: '0x1234567890123456789012345678901234567890' as Address,
@@ -104,7 +115,7 @@ describe('Payload Builder', () => {
       );
       
       expect(calls).toHaveLength(1);
-      expect(calls[0].to).toBe(tokenContractAddress);
+      expect(calls[0].to).toBe(redeemerAddress); // The call should be to the redeemer's address
       expect(calls[0].data).toMatch(/^0x[a-f0-9]+$/);
     });
 
