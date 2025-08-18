@@ -333,6 +333,7 @@ func InitializeHandlers() {
 	if baseURL == "" {
 		baseURL = "https://cypherapay.com"
 	}
+	// by default this is an infura key
 	rpcAPIKey := os.Getenv("RPC_API_KEY")
 	if rpcAPIKey == "" {
 		logger.Warn("RPC_API_KEY not set, blockchain service functionality may be limited")
