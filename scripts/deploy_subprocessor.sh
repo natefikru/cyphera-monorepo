@@ -35,7 +35,7 @@ PARAM_DB_NAME_NAME="/cyphera/rds-db-name-${STAGE}"        # Name of the SSM para
 PARAM_SMART_WALLET_NAME="/cyphera/wallet/smart-wallet-address-${STAGE}"
 PARAM_DELEGATION_DNS_NAME="/cyphera/delegation-server-alb-dns-${STAGE}" # ADDED - ALB DNS Name parameter
 # ADDED - Dunning/Email parameters
-PARAM_RESEND_API_KEY_ARN_NAME="/cyphera/resend-api-key-arn-${STAGE}"
+PARAM_RESEND_API_KEY_ARN_NAME="/cyphera/cyphera-api/resend-api-key-arn-${STAGE}"
 PARAM_EMAIL_FROM_ADDRESS="${EMAIL_FROM_ADDRESS:-noreply@cypherapay.com}"
 PARAM_EMAIL_FROM_NAME="${EMAIL_FROM_NAME:-Cyphera}"
 
