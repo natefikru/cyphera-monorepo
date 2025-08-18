@@ -1,5 +1,4 @@
 {
-  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "target": "es2017",
     "lib": ["dom", "dom.iterable", "esnext"],
@@ -20,9 +19,7 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "@cyphera/ui": ["../../libs/ui/src/index.ts"],
-      "@cyphera/ts-shared": ["../../libs/ts/shared/src/index.ts"]
+      "@/*": ["./src/*"]
     },
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
