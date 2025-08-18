@@ -151,8 +151,8 @@ jobs:
           IMAGE_TAG: ${{ github.sha }} # Use Git SHA for unique image tag
         run: |
           echo "Building and pushing image $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG and :latest"
-          # Build the docker image locally
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -f apps/delegation-server/Dockerfile apps/delegation-server/
+          # Build the docker image from repository root with proper context
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -f apps/delegation-server/Dockerfile .
           # Also tag as latest
           docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
           # Push the image with Git SHA tag to ECR

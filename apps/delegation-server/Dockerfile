@@ -5,9 +5,18 @@ FROM node:20-alpine AS base
 # Set the working directory in the container
 WORKDIR /usr/src/app
 
+# First, copy and build the shared delegation library
+COPY libs/ts/delegation/package*.json ./libs/ts/delegation/
+COPY libs/ts/delegation/ ./libs/ts/delegation/
+WORKDIR /usr/src/app/libs/ts/delegation
+RUN npm ci && npm run build
+
+# Now build the delegation server
+WORKDIR /usr/src/app/apps/delegation-server
+
 # Install dependencies first to leverage Docker cache
 # Copy package.json and lock file
-COPY package.json package-lock.json* ./
+COPY apps/delegation-server/package.json apps/delegation-server/package-lock.json* ./
 
 # Use npm ci for clean, reproducible installs based on lockfile
 # Install all dependencies (including dev) needed for the build step
@@ -15,7 +24,7 @@ RUN npm ci
 
 # Copy the rest of your application code
 # Ensure build artifacts (dist folder) are included if needed by the CMD
-COPY . .
+COPY apps/delegation-server/ .
 
 # If your build step (`npm run build`) needs to be run inside the container
 # uncomment the following line. This is often needed if the build generates
