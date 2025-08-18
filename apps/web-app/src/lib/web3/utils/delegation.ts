@@ -20,6 +20,4 @@ export {
 } from '@cyphera/delegation';
 
 export type { Web3Provider } from '@cyphera/delegation';
-
-// Re-export types for backward compatibility
 export type { Delegation } from '@metamask/delegation-toolkit';

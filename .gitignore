@@ -43,6 +43,11 @@ staging_encryption_secret.txt
 
 # Terraform
 terraform/.terraform/
+infrastructure/terraform/.terraform/
+infrastructure/terraform/*.tfstate
+infrastructure/terraform/*.tfstate.*
+infrastructure/terraform/*.tfplan
+infrastructure/terraform/.terraform.lock.hcl
 
 # IDE specific files
 .idea/
@@ -115,3 +120,6 @@ main
 moonpay-demo-integrations/
 cdp-app-dev/
 .vercel
+TradingAgents/
+apps/crypto-trading-agents-backup-20250815-141835.tar.gz
+apps/multi_llm_trading/
