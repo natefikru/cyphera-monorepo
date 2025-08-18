@@ -14,13 +14,13 @@
   "dependencies": {
     "@metamask/delegation-toolkit": "^0.10.2",
     "@types/node": "^20.11.24",
+    "@types/node-fetch": "^2.6.4",
     "node-fetch": "^2.7.0",
     "permissionless": "0.2.36",
     "viem": "2.33.1"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
-    "@types/node-fetch": "^2.6.4",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "eslint": "^8.57.0",
