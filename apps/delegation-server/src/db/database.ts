@@ -7,6 +7,26 @@ import { logger } from '../utils/utils';
 let pool: Pool | null = null;
 
 /**
+ * 
+ * Build database connection string from individual parameters
+ */
+function buildConnectionString(): string | null {
+  const host = process.env.DB_HOST;
+  const port = process.env.DB_PORT || '5432';
+  const database = process.env.DB_NAME;
+  const user = process.env.DB_USER;
+  const password = process.env.DB_PASSWORD;
+  
+  if (host && database && user && password) {
+    // Build connection string from individual parameters
+    const sslMode = process.env.DB_SSL_MODE || 'require'; // Default to require for AWS RDS
+    return `postgresql://${user}:${password}@${host}:${port}/${database}?sslmode=${sslMode}`;
+  }
+  
+  return null;
+}
+
+/**
  * Initialize database connection pool
  */
 export function initializeDatabase(): Pool {
@@ -15,15 +35,27 @@ export function initializeDatabase(): Pool {
   }
 
   // Try multiple sources for database connection
-  const connectionString = process.env.DATABASE_URL || 
+  // 1. First try the full connection string
+  let connectionString = process.env.DATABASE_URL || 
                           process.env.DATABASE_CONNECTION_STRING ||
                           process.env.TEST_DATABASE_URL;
   
+  // 2. If no connection string, try to build from individual parameters
   if (!connectionString) {
-    logger.error('Database connection string not found in environment variables');
+    const builtString = buildConnectionString();
+    if (builtString) {
+      connectionString = builtString;
+      logger.info('Built database connection string from individual parameters');
+    }
+  }
+  
+  if (!connectionString) {
+    logger.error('Database connection not found in environment variables');
     logger.error('Checked: DATABASE_URL, DATABASE_CONNECTION_STRING, TEST_DATABASE_URL');
-    logger.error('Current env vars:', Object.keys(process.env).filter(key => key.includes('DATABASE')));
-    throw new Error('DATABASE_URL or DATABASE_CONNECTION_STRING environment variable is required');
+    logger.error('Also checked individual params: DB_HOST, DB_NAME, DB_USER, DB_PASSWORD');
+    logger.error('Current DB-related env vars:', Object.keys(process.env).filter(key => 
+      key.includes('DATABASE') || key.includes('DB_')));
+    throw new Error('Database connection parameters required. Provide either DATABASE_URL or individual DB_* parameters');
   }
 
   pool = new Pool({
