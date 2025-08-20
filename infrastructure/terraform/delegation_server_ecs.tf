@@ -15,9 +15,6 @@ data "aws_ssm_parameter" "rds_endpoint" {
   name = "/cyphera/rds-endpoint-dev"
 }
 
-data "aws_ssm_parameter" "rds_db_name" {
-  name = "/cyphera/rds-db-name-dev"
-}
 
 # --- IAM Role for ECS Task Execution ---
 data "aws_iam_policy_document" "ecs_task_assume_role" {
@@ -72,8 +69,7 @@ resource "aws_iam_role_policy" "delegation_server_fetch_config" {
           aws_ssm_parameter.pimlico_api_key_arn.arn,
           aws_ssm_parameter.delegation_private_key_arn.arn,
           data.aws_ssm_parameter.rds_secret_arn.arn,
-          data.aws_ssm_parameter.rds_endpoint.arn,
-          data.aws_ssm_parameter.rds_db_name.arn
+          data.aws_ssm_parameter.rds_endpoint.arn
         ]
       }
     ]
@@ -166,7 +162,7 @@ resource "aws_ecs_task_definition" "delegation_server" {
         },
         {
           name  = "DB_NAME"
-          value = data.aws_ssm_parameter.rds_db_name.value
+          value = "cyphera"  # Fixed database name - was incorrectly using cyphera_api_dev
         },
         {
           name  = "DB_PORT"
@@ -278,8 +274,7 @@ resource "aws_iam_policy" "delegation_server_task_policy" {
           aws_ssm_parameter.delegation_private_key_arn.arn,
           data.aws_ssm_parameter.delegation_server_alb_dns.arn,
           data.aws_ssm_parameter.rds_secret_arn.arn,
-          data.aws_ssm_parameter.rds_endpoint.arn,
-          data.aws_ssm_parameter.rds_db_name.arn
+          data.aws_ssm_parameter.rds_endpoint.arn
         ]
       },
       {
