@@ -28,6 +28,12 @@ describe('Database Module', () => {
     // Reset environment variables
     delete process.env.DATABASE_URL;
     delete process.env.DATABASE_CONNECTION_STRING;
+    delete process.env.DB_HOST;
+    delete process.env.DB_PORT;
+    delete process.env.DB_NAME;
+    delete process.env.DB_USER;
+    delete process.env.DB_PASSWORD;
+    delete process.env.DB_SSL_MODE;
   });
   
   afterEach(async () => {
@@ -35,41 +41,69 @@ describe('Database Module', () => {
   });
 
   describe('initializeDatabase', () => {
-    it('should initialize pool with DATABASE_URL', () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+    it('should initialize pool with individual parameters', () => {
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
+      process.env.DB_SSL_MODE = 'disable';
       
       const pool = initializeDatabase();
       
       expect(Pool).toHaveBeenCalledWith({
-        connectionString: 'postgresql://test:test@localhost:5432/test',
+        host: 'localhost',
+        port: 5432,
+        database: 'test',
+        user: 'testuser',
+        password: 'testpass',
+        ssl: false,
         max: 10,
         idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 2000
+        connectionTimeoutMillis: 10000,
+        statement_timeout: 30000,
+        query_timeout: 30000
       });
       expect(pool).toBe(mockPool);
       expect(mockPool.on).toHaveBeenCalledWith('error', expect.any(Function));
     });
     
-    it('should initialize pool with DATABASE_CONNECTION_STRING', () => {
-      process.env.DATABASE_CONNECTION_STRING = 'postgresql://test:test@localhost:5432/test';
+    it('should use SSL when DB_SSL_MODE is require', () => {
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
+      process.env.DB_SSL_MODE = 'require';
       
       const pool = initializeDatabase();
       
       expect(Pool).toHaveBeenCalledWith({
-        connectionString: 'postgresql://test:test@localhost:5432/test',
+        host: 'localhost',
+        port: 5432,
+        database: 'test',
+        user: 'testuser',
+        password: 'testpass',
+        ssl: { rejectUnauthorized: false },
         max: 10,
         idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 2000
+        connectionTimeoutMillis: 10000,
+        statement_timeout: 30000,
+        query_timeout: 30000
       });
     });
     
-    it('should throw error if no connection string is provided', () => {
+    it('should throw error if required parameters are missing', () => {
       expect(() => initializeDatabase())
-        .toThrow('Database connection parameters required. Provide either DATABASE_URL or individual DB_* parameters');
+        .toThrow('Database connection parameters required: DB_HOST, DB_NAME, DB_USER, DB_PASSWORD');
     });
     
     it('should return existing pool if already initialized', () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       
       const pool1 = initializeDatabase();
       const pool2 = initializeDatabase();
@@ -81,7 +115,11 @@ describe('Database Module', () => {
 
   describe('getClient', () => {
     it('should return a pool client', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       const mockClient = { release: jest.fn() };
       mockPool.connect.mockResolvedValue(mockClient);
       
@@ -92,7 +130,11 @@ describe('Database Module', () => {
     });
     
     it('should initialize pool if not already initialized', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       const mockClient = { release: jest.fn() };
       mockPool.connect.mockResolvedValue(mockClient);
       
@@ -105,7 +147,11 @@ describe('Database Module', () => {
 
   describe('query', () => {
     it('should execute query and return results', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       const mockResult = {
         rows: [{ id: 1, name: 'Test' }],
         rowCount: 1
@@ -122,7 +168,11 @@ describe('Database Module', () => {
     });
     
     it('should handle query without parameters', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       const mockResult = {
         rows: [{ id: 1 }, { id: 2 }],
         rowCount: 2
@@ -136,7 +186,11 @@ describe('Database Module', () => {
     });
     
     it('should handle empty results', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       mockPool.query.mockResolvedValue({
         rows: [],
         rowCount: null
@@ -151,7 +205,11 @@ describe('Database Module', () => {
     });
     
     it('should throw and log on query error', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       const error = new Error('Query failed');
       mockPool.query.mockRejectedValue(error);
       
@@ -162,7 +220,11 @@ describe('Database Module', () => {
 
   describe('closeDatabase', () => {
     it('should close the pool', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       initializeDatabase();
       mockPool.end.mockResolvedValue(undefined);
       
@@ -176,7 +238,11 @@ describe('Database Module', () => {
     });
     
     it('should allow reinitializing after close', async () => {
-      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+      process.env.DB_HOST = 'localhost';
+      process.env.DB_PORT = '5432';
+      process.env.DB_NAME = 'test';
+      process.env.DB_USER = 'testuser';
+      process.env.DB_PASSWORD = 'testpass';
       
       initializeDatabase();
       await closeDatabase();
