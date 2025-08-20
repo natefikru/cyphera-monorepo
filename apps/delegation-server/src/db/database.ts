@@ -37,7 +37,7 @@ async function testConnection(): Promise<void> {
 }
 
 /**
- * Initialize database connection pool
+ * Initialize database connection pool 
  */
 export function initializeDatabase(): Pool {
   if (pool) {
