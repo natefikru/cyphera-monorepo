@@ -46,76 +46,62 @@ export function initializeDatabase(): Pool {
   }
 
   logger.info('Initializing database connection pool...');
-
-  // Try multiple sources for database connection
-  // 1. First try the full connection string
-  let connectionString = process.env.DATABASE_URL || 
-                          process.env.DATABASE_CONNECTION_STRING ||
-                          process.env.TEST_DATABASE_URL;
   
   let poolConfig: any = {
     max: 10, // Maximum number of clients in the pool
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 2000,
+    connectionTimeoutMillis: 10000, // Increased from 2000ms to 10000ms for RDS
+    statement_timeout: 30000, // 30 seconds for statement execution
+    query_timeout: 30000, // 30 seconds for query execution
   };
   
-  if (connectionString) {
-    logger.info('Using DATABASE_URL or DATABASE_CONNECTION_STRING from environment');
-    
-    // Validate the connection string format
-    if (!connectionString.startsWith('postgresql://') && !connectionString.startsWith('postgres://')) {
-      logger.error('Invalid connection string format. Must start with postgresql:// or postgres://', {
-        receivedPrefix: connectionString.substring(0, 15)
-      });
-      throw new Error('Invalid database connection string format');
-    }
-    
-    poolConfig.connectionString = connectionString;
-  } else {
-    // 2. If no connection string, try to use individual parameters directly
-    logger.info('No DATABASE_URL found, using individual parameters directly...');
-    
-    const host = process.env.DB_HOST;
-    const port = process.env.DB_PORT || '5432';
-    const database = process.env.DB_NAME;
-    const user = process.env.DB_USER;
-    const password = process.env.DB_PASSWORD;
-    const sslMode = process.env.DB_SSL_MODE || 'require';
-    
-    // Log what we have (without exposing passwords)
-    logger.info('Database connection parameters:', {
-      hasHost: !!host,
-      host: host ? `${host.substring(0, 10)}...` : 'not set',
-      port: port,
-      database: database,
-      user: user,
-      hasPassword: !!password,
-      passwordLength: password ? password.length : 0,
-      sslMode: sslMode
-    });
-    
-    // Validate all required parameters
-    if (!host || !database || !user || !password) {
-      logger.error('Missing required database parameters');
-      logger.error('Required: DB_HOST, DB_NAME, DB_USER, DB_PASSWORD');
-      logger.error('Current DB-related env vars:', Object.keys(process.env).filter(key => 
-        key.includes('DATABASE') || key.includes('DB_')));
-      throw new Error('Database connection parameters required. Provide either DATABASE_URL or individual DB_* parameters');
-    }
-    
-    // Use individual parameters directly (avoids connection string parsing issues)
-    poolConfig = {
-      ...poolConfig,
-      host: host,
-      port: parseInt(port),
-      database: database,
-      user: user,
-      password: password,
-      ssl: sslMode === 'require' ? { rejectUnauthorized: false } : false
-    };
-    
-    logger.info('Using direct connection parameters (not connection string)');
+  // Use individual parameters directly for better control and debugging
+  logger.info('Using individual database parameters...');
+  
+  const host = process.env.DB_HOST;
+  const port = process.env.DB_PORT || '5432';
+  const database = process.env.DB_NAME;
+  const user = process.env.DB_USER;
+  const password = process.env.DB_PASSWORD;
+  const sslMode = process.env.DB_SSL_MODE || 'require';
+  
+  // Log what we have (without exposing passwords)
+  logger.info('Database connection parameters:', {
+    hasHost: !!host,
+    host: host ? `${host.substring(0, 20)}...` : 'not set',
+    port: port,
+    database: database,
+    user: user,
+    hasPassword: !!password,
+    passwordLength: password ? password.length : 0,
+    sslMode: sslMode
+  });
+  
+  // Validate all required parameters
+  if (!host || !database || !user || !password) {
+    logger.error('Missing required database parameters');
+    logger.error('Required: DB_HOST, DB_NAME, DB_USER, DB_PASSWORD');
+    logger.error('Current DB-related env vars:', Object.keys(process.env).filter(key => 
+      key.includes('DATABASE') || key.includes('DB_')));
+    throw new Error('Database connection parameters required: DB_HOST, DB_NAME, DB_USER, DB_PASSWORD');
   }
+  
+  // Use individual parameters directly (avoids connection string parsing issues)
+  poolConfig = {
+    ...poolConfig,
+    host: host,
+    port: parseInt(port),
+    database: database,
+    user: user,
+    password: password,
+    ssl: sslMode === 'require' ? { rejectUnauthorized: false } : false
+  };
+  
+  logger.info('Using direct connection parameters (not connection string)');
+  
+  // Also log a connection string format for debugging (without password)
+  const debugConnString = `postgresql://${user}:****@${host}:${port}/${database}?sslmode=${sslMode}`;
+  logger.info('Connection string format (for debugging):', debugConnString);
 
   try {
     pool = new Pool(poolConfig);
@@ -126,10 +112,20 @@ export function initializeDatabase(): Pool {
 
     logger.info('Database connection pool created successfully');
     
-    // Test the connection to ensure it actually works
-    testConnection().catch(err => {
-      logger.error('Database connection test failed:', err);
-    });
+    // Test the connection asynchronously (don't block initialization)
+    // This helps avoid startup issues while still providing diagnostics
+    setTimeout(() => {
+      testConnection().catch(err => {
+        logger.error('Database connection test failed:', err);
+        logger.error('Connection test error details:', {
+          message: err.message,
+          code: err.code,
+          errno: err.errno,
+          syscall: err.syscall,
+          hostname: err.hostname
+        });
+      });
+    }, 1000); // Delay test by 1 second to let the pool initialize
     
     return pool;
   } catch (error) {
