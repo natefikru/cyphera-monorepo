@@ -90,15 +90,15 @@ resource "aws_lb_target_group" "delegation_server" {
   target_type = "ip"   # Required for Fargate
   vpc_id      = module.vpc.vpc_id
 
-  # Health Check - Using a simple TCP check for now until gRPC health is properly configured
+  # Health Check - Using a more tolerant gRPC matcher range
   # TODO: Once gRPC health service is verified working, switch back to:
-  # path = "/grpc.health.v1.Health/Check" and matcher = "0-19"
+  # path = "/grpc.health.v1.Health/Check" and matcher = "0"
   health_check {
     enabled             = true
     interval            = 30
-    path                = "/"                            # Simple root path check
+    path                = "/grpc.health.v1.Health/Check" # Use standard gRPC health path
     protocol            = "HTTP"                         # Health checks use HTTP
-    matcher             = "0-999"                        # Accept any HTTP status code for now
+    matcher             = "0-99"                         # Accept all gRPC status codes (0-99 is max for gRPC)
     healthy_threshold   = 2
     unhealthy_threshold = 5                              # Increased to be more tolerant
     timeout             = 20                             # Increased timeout
