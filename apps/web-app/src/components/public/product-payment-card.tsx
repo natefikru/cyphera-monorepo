@@ -123,14 +123,10 @@ export function ProductPaymentCard({ product, isAuthenticated = false }: Product
           let finalAmountBigInt = calculatedBigInt;
           let displayAmount: string;
 
-          // Special handling for USDC - round to nearest dollar
+          // Special handling for USDC - keep exact amount with 2 decimal display
           if (primaryOption.token_symbol === 'USDC') {
-            // USDC has 6 decimals, so 1000000 = 1.00 USDC
-            const oneDollarInUnits = BigInt(1000000);
-            
-            // Round to nearest dollar (1.00 USDC = 1000000 units)
-            const dollarsCount = (calculatedBigInt + BigInt(500000)) / oneDollarInUnits;
-            finalAmountBigInt = dollarsCount * oneDollarInUnits;
+            // USDC has 6 decimals, keep the exact calculated amount
+            finalAmountBigInt = calculatedBigInt;
             
             // Display as clean dollar amount with 2 decimal places
             displayAmount = formatUnits(finalAmountBigInt, 6);
