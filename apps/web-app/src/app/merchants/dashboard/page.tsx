@@ -5,12 +5,12 @@ import {
 } from '@/components/dashboard';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useMetricsRefresh, useDashboardSummary } from '@/hooks/use-analytics';
+import { useTriggerMetricsRefresh, useDashboardSummary } from '@/hooks/use-analytics';
 import { OnboardingBanner } from '@/components/dashboard/empty-states';
 import { useState, useEffect } from 'react';
 
 export default function DashboardPage() {
-  const refreshMetrics = useMetricsRefresh();
+  const refreshMetrics = useTriggerMetricsRefresh();
   const { data: summary, isError } = useDashboardSummary();
   const [showOnboarding, setShowOnboarding] = useState(true);
   

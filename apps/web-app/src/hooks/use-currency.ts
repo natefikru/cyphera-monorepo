@@ -1,56 +1,60 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/auth';
-import { currencyService } from '@/services/cyphera-api/currency';
 import type { Currency } from '@/types/analytics';
-import type { UserRequestContext } from '@/services/cyphera-api/api';
-import { useEffect } from 'react';
-
-function useSetupCurrencyService() {
-  const { accessToken, account, workspace, user } = useAuthStore();
-  
-  useEffect(() => {
-    if (accessToken && account && workspace && user) {
-      const context: UserRequestContext = {
-        access_token: accessToken,
-        account_id: account.id,
-        workspace_id: workspace.id,
-        user_id: user.id,
-      };
-      currencyService.setUserContext(context);
-    }
-  }, [accessToken, account, workspace, user]);
-  
-  return !!accessToken && !!workspace;
-}
 
 export function useCurrencies() {
   const { workspace } = useAuthStore();
-  const isReady = useSetupCurrencyService();
   const workspaceId = workspace?.id;
 
   return useQuery<Currency[]>({
     queryKey: ['currencies', workspaceId],
-    queryFn: () => {
+    queryFn: async () => {
       if (!workspaceId) throw new Error('No workspace ID');
-      return currencyService.getCurrencies(workspaceId);
+      
+      const response = await fetch('/api/currencies', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch currencies');
+      }
+      
+      const data = await response.json();
+      return data.currencies || [];
     },
-    enabled: isReady && !!workspaceId,
+    enabled: !!workspaceId,
     staleTime: 1000 * 60 * 60, // 1 hour
   });
 }
 
 export function useDefaultCurrency() {
   const { workspace } = useAuthStore();
-  const isReady = useSetupCurrencyService();
   const workspaceId = workspace?.id;
 
   return useQuery<Currency | null>({
     queryKey: ['default-currency', workspaceId],
-    queryFn: () => {
+    queryFn: async () => {
       if (!workspaceId) throw new Error('No workspace ID');
-      return currencyService.getDefaultCurrency(workspaceId);
+      
+      const response = await fetch('/api/currencies', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch currencies');
+      }
+      
+      const data = await response.json();
+      const currencies = data.currencies || [];
+      return currencies.find((c: Currency) => c.is_default) || null;
     },
-    enabled: isReady && !!workspaceId,
+    enabled: !!workspaceId,
     staleTime: 1000 * 60 * 60, // 1 hour
   });
 }
@@ -58,14 +62,27 @@ export function useDefaultCurrency() {
 export function useSetDefaultCurrency() {
   const { workspace } = useAuthStore();
   const queryClient = useQueryClient();
-  const isReady = useSetupCurrencyService();
   const workspaceId = workspace?.id;
 
   return useMutation({
-    mutationFn: (currencyCode: string) => {
+    mutationFn: async (currencyCode: string) => {
       if (!workspaceId) throw new Error('No workspace ID');
-      if (!isReady) throw new Error('Service not ready');
-      return currencyService.setDefaultCurrency(workspaceId, currencyCode);
+      
+      const response = await fetch('/api/workspaces/current/currency-settings', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          currency_code: currencyCode,
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to set default currency');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       // Invalidate currency queries to refetch

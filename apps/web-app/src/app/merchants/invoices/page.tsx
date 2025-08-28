@@ -3,16 +3,11 @@
 import { useInvoicesData, useInvoiceActions } from '@/hooks/invoices/use-invoices-data';
 import { 
   InvoiceList, 
-  InvoicePagination, 
-  InvoiceFilters 
+  InvoicePagination
 } from '@/components/invoices';
 import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
-import { Plus, Download } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 
 export default function InvoicesPage() {
-  const router = useRouter();
   const {
     invoices,
     isLoading,
@@ -22,12 +17,6 @@ export default function InvoicesPage() {
     hasNextPage,
     hasPreviousPage,
     pageInfo,
-    statusFilter,
-    customerIdFilter,
-    updateStatusFilter,
-    updateCustomerIdFilter,
-    clearFilters,
-    hasActiveFilters,
     goToPage,
     goToNextPage,
     goToPreviousPage,
@@ -56,33 +45,7 @@ export default function InvoicesPage() {
       <PageHeader
         title="Invoices"
         description="Manage your invoices and track payment status"
-      >
-        <div className="flex items-center gap-2">
-          <InvoiceFilters
-            statusFilter={statusFilter}
-            customerIdFilter={customerIdFilter}
-            onStatusChange={updateStatusFilter}
-            onCustomerIdChange={updateCustomerIdFilter}
-            onClearFilters={clearFilters}
-            hasActiveFilters={hasActiveFilters}
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push('/merchants/invoices/export')}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => router.push('/merchants/invoices/new')}
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Create Invoice
-          </Button>
-        </div>
-      </PageHeader>
+      />
 
       {error ? (
         <div className="rounded-lg border border-destructive/50 p-4">

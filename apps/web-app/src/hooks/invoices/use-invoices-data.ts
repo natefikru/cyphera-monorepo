@@ -1,13 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CypheraAPIClient } from '@/services/cyphera-api';
 import { useAuth } from '@/hooks/auth/use-auth-user';
 import type { Invoice, InvoiceListParams, InvoiceStatus } from '@/types/invoice';
-import type { UserRequestContext } from '@/services/cyphera-api/api';
 import { logger } from '@/lib/core/logger/logger-utils';
-import { useCorrelationId } from '@/hooks/utils/use-correlation-id';
-
-const api = new CypheraAPIClient();
 
 interface UseInvoicesDataParams {
   limit?: number;
@@ -22,7 +17,6 @@ export function useInvoicesData({
 }: UseInvoicesDataParams = {}) {
   const { user, workspace } = useAuth();
   const queryClient = useQueryClient();
-  const correlationId = useCorrelationId();
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -58,21 +52,32 @@ export function useInvoicesData({
         throw new Error('No authentication session');
       }
 
-      const context: UserRequestContext = {
-        access_token: user.access_token,
-        workspace_id: workspace.id,
-        account_id: user.account_id,
-        user_id: user.user_id,
-      };
+      const params = new URLSearchParams();
+      params.append('limit', (queryParams.limit || 20).toString());
+      params.append('offset', (queryParams.offset || 0).toString());
+      if (queryParams.status) params.append('status', queryParams.status);
+      if (queryParams.customer_id) params.append('customer_id', queryParams.customer_id);
 
       logger.log('Fetching invoices with params:', queryParams);
-      const response = await api.invoices.getInvoices(context, queryParams);
+      
+      const response = await fetch(`/api/invoices?${params}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch invoices');
+      }
+      
+      const responseData = await response.json();
       
       // Update total pages based on response
-      const totalPagesCount = Math.ceil(response.total / limit);
+      const totalPagesCount = Math.ceil(responseData.total / limit);
       setTotalPages(totalPagesCount);
       
-      return response;
+      return responseData;
     },
     enabled: !!user?.access_token && !!workspace?.id,
     staleTime: 30000, // 30 seconds
@@ -166,7 +171,6 @@ export function useInvoicesData({
 // Hook for fetching a single invoice
 export function useInvoiceById(invoiceId: string | undefined) {
   const { user, workspace } = useAuth();
-  const correlationId = useCorrelationId();
 
   return useQuery({
     queryKey: ['invoice', invoiceId],
@@ -175,14 +179,19 @@ export function useInvoiceById(invoiceId: string | undefined) {
         throw new Error('Missing required parameters');
       }
 
-      const context: UserRequestContext = {
-        access_token: user.access_token,
-        workspace_id: workspace.id,
-        account_id: user.account_id,
-        user_id: user.user_id,
-      };
-
-      return api.invoices.getInvoiceById(context, invoiceId);
+      // TODO: Replace with API route call to /api/invoices/[id]
+      const response = await fetch(`/api/invoices/${invoiceId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch invoice');
+      }
+      
+      return response.json();
     },
     enabled: !!user?.access_token && !!workspace?.id && !!invoiceId,
     staleTime: 30000, // 30 seconds
@@ -191,65 +200,86 @@ export function useInvoiceById(invoiceId: string | undefined) {
 
 // Hook for invoice actions
 export function useInvoiceActions() {
-  const { user, workspace } = useAuth();
   const queryClient = useQueryClient();
-  const correlationId = useCorrelationId();
-
-  const getContext = useCallback(() => {
-    if (!user?.access_token || !workspace?.id) {
-      throw new Error('No authentication session');
-    }
-
-    return {
-      access_token: user.access_token,
-      workspace_id: workspace.id,
-      account_id: user.account_id,
-      user_id: user.user_id,
-    };
-  }, [user, workspace, correlationId]);
 
   const voidInvoice = useCallback(async (invoiceId: string) => {
-    const context = getContext();
-    const result = await api.invoices.voidInvoice(context, invoiceId);
+    // TODO: Replace with API route call to /api/invoices/[id]/void
+    const response = await fetch(`/api/invoices/${invoiceId}/void`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to void invoice');
+    }
     
     // Invalidate queries
     queryClient.invalidateQueries({ queryKey: ['invoices'] });
     queryClient.invalidateQueries({ queryKey: ['invoice', invoiceId] });
     
-    return result;
-  }, [getContext, queryClient]);
+    return response.json();
+  }, [queryClient]);
 
   const markInvoicePaid = useCallback(async (invoiceId: string) => {
-    const context = getContext();
-    const result = await api.invoices.markInvoicePaid(context, invoiceId);
+    // TODO: Replace with API route call to /api/invoices/[id]/mark-paid
+    const response = await fetch(`/api/invoices/${invoiceId}/mark-paid`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to mark invoice as paid');
+    }
     
     // Invalidate queries
     queryClient.invalidateQueries({ queryKey: ['invoices'] });
     queryClient.invalidateQueries({ queryKey: ['invoice', invoiceId] });
     
-    return result;
-  }, [getContext, queryClient]);
+    return response.json();
+  }, [queryClient]);
 
   const markInvoiceUncollectible = useCallback(async (invoiceId: string) => {
-    const context = getContext();
-    const result = await api.invoices.markInvoiceUncollectible(context, invoiceId);
+    // TODO: Replace with API route call to /api/invoices/[id]/mark-uncollectible
+    const response = await fetch(`/api/invoices/${invoiceId}/mark-uncollectible`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to mark invoice as uncollectible');
+    }
     
     // Invalidate queries
     queryClient.invalidateQueries({ queryKey: ['invoices'] });
     queryClient.invalidateQueries({ queryKey: ['invoice', invoiceId] });
     
-    return result;
-  }, [getContext, queryClient]);
+    return response.json();
+  }, [queryClient]);
 
   const duplicateInvoice = useCallback(async (invoiceId: string) => {
-    const context = getContext();
-    const result = await api.invoices.duplicateInvoice(context, invoiceId);
+    // TODO: Replace with API route call to /api/invoices/[id]/duplicate
+    const response = await fetch(`/api/invoices/${invoiceId}/duplicate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to duplicate invoice');
+    }
     
     // Invalidate invoices list
     queryClient.invalidateQueries({ queryKey: ['invoices'] });
     
-    return result;
-  }, [getContext, queryClient]);
+    return response.json();
+  }, [queryClient]);
 
   return {
     voidInvoice,
