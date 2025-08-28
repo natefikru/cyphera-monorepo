@@ -21,7 +21,7 @@ export class CypheraAPI {
 
   constructor() {
     // Use NEXT_PUBLIC_ prefixed variable for client-side code
-    const baseUrl = process.env.NEXT_PUBLIC_CYPHERA_API_BASE_URL || process.env.CYPHERA_API_BASE_URL || 'http://localhost:8000';
+    const baseUrl = process.env.CYPHERA_API_BASE_URL || 'http://localhost:8000';
     if (baseUrl.endsWith('/api/v1')) {
       this.baseUrl = baseUrl;
     } else if (baseUrl.endsWith('/')) {
