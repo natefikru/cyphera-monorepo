@@ -28,6 +28,8 @@ function MerchantAuthWrapper({ children }: { children: ReactNode }) {
         return { title: 'Payments', subtitle: 'View and manage payment transactions' };
       case '/merchants/subscriptions':
         return { title: 'Subscriptions', subtitle: 'Monitor and manage active subscriptions' };
+      case '/merchants/invoices':
+        return { title: 'Invoices', subtitle: 'Manage your invoices and track payment status' };
       case '/merchants/settings':
         return { title: 'Settings', subtitle: 'Configure your account and preferences' };
       default:

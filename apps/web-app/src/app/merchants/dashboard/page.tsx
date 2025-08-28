@@ -2,13 +2,10 @@
 
 import { 
   DashboardMetrics, 
-  SubscriptionChart,
 } from '@/components/dashboard';
-import { PaymentMetricsChart } from '@/components/dashboard/payment-metrics-chart';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMetricsRefresh, useDashboardSummary } from '@/hooks/use-analytics';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { OnboardingBanner } from '@/components/dashboard/empty-states';
 import { useState, useEffect } from 'react';
 
@@ -23,9 +20,6 @@ export default function DashboardPage() {
     (summary.total_customers ?? 0) > 0 || 
     (summary.active_subscriptions ?? 0) > 0
   );
-  
-  // Show metrics view if we have data
-  const shouldShowMetrics = !!summary && !isError;
   
   // Determine onboarding progress
   const onboardingSteps = 4;
@@ -70,37 +64,6 @@ export default function DashboardPage() {
 
       {/* Always show metrics - either with real data, stale data, or default zeros */}
       <DashboardMetrics />
-
-      {/* Show charts when we have data */}
-      {shouldShowMetrics && (
-        <>
-          {/* Analytics Tabs */}
-          <Tabs defaultValue="subscriptions" className="space-y-4">
-            <TabsList>
-              <TabsTrigger value="subscriptions">Subscriptions</TabsTrigger>
-              <TabsTrigger value="customers">Customers</TabsTrigger>
-              <TabsTrigger value="payments">Payments</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="customers" className="space-y-4">
-              <div className="bg-white p-6 rounded-lg border">
-                <h3 className="text-lg font-semibold mb-4">Customer Analytics</h3>
-                <div className="h-[300px] flex items-center justify-center bg-gray-50 rounded">
-                  <p className="text-gray-500">Customer analytics data being refined - coming soon</p>
-                </div>
-              </div>
-            </TabsContent>
-            
-            <TabsContent value="subscriptions" className="space-y-4">
-              <SubscriptionChart />
-            </TabsContent>
-            
-            <TabsContent value="payments" className="space-y-4">
-              <PaymentMetricsChart />
-            </TabsContent>
-          </Tabs>
-        </>
-      )}
     </div>
   );
 }

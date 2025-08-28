@@ -20,7 +20,8 @@ export class CypheraAPI {
   protected apiKey: string;
 
   constructor() {
-    const baseUrl = process.env.CYPHERA_API_BASE_URL || 'http://localhost:8000';
+    // Use NEXT_PUBLIC_ prefixed variable for client-side code
+    const baseUrl = process.env.NEXT_PUBLIC_CYPHERA_API_BASE_URL || process.env.CYPHERA_API_BASE_URL || 'http://localhost:8000';
     if (baseUrl.endsWith('/api/v1')) {
       this.baseUrl = baseUrl;
     } else if (baseUrl.endsWith('/')) {
@@ -28,7 +29,7 @@ export class CypheraAPI {
     } else {
       this.baseUrl = `${baseUrl}/api/v1`;
     }
-    this.apiKey = process.env.CYPHERA_API_KEY || '';
+    this.apiKey = process.env.NEXT_PUBLIC_CYPHERA_API_KEY || process.env.CYPHERA_API_KEY || '';
 
     clientLogger.info('CypheraAPI initialized', { baseUrl: this.baseUrl });
 
