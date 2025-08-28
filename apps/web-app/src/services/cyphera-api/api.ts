@@ -29,7 +29,7 @@ export class CypheraAPI {
     } else {
       this.baseUrl = `${baseUrl}/api/v1`;
     }
-    this.apiKey = process.env.NEXT_PUBLIC_CYPHERA_API_KEY || process.env.CYPHERA_API_KEY || '';
+    this.apiKey = process.env.CYPHERA_API_KEY || '';
 
     clientLogger.info('CypheraAPI initialized', { baseUrl: this.baseUrl });
 
