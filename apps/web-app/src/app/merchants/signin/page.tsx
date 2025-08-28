@@ -8,7 +8,6 @@ import {
   AlertCircle,
   Building2,
   Loader2,
-  ArrowLeft,
   HelpCircle,
   CheckCircle,
   XCircle,
@@ -408,15 +407,7 @@ export default function MerchantSignInPage() {
             <Building2 className="h-8 w-8 text-indigo-600 mr-2" />
             <span className="text-2xl font-bold text-gray-900">Cyphera</span>
           </div>
-          <div className="flex items-center justify-center space-x-4 text-sm">
-            <Link
-              href="/customers/signin"
-              className="text-indigo-600 hover:text-indigo-500 transition-colors flex items-center"
-            >
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Customer Portal
-            </Link>
-            <span className="text-gray-300">|</span>
+          <div className="flex items-center justify-center text-sm">
             <button
               onClick={() => setShowHelp(!showHelp)}
               className="text-gray-600 hover:text-gray-500 transition-colors flex items-center"

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { InvoiceStatusBadge } from './invoice-status-badge';
 import { formatCurrency } from '@/lib/utils';
@@ -102,13 +102,7 @@ export function InvoiceList({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Invoices</CardTitle>
-        <CardDescription>
-          Manage your invoices and track payment status
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         <div className="rounded-md border">
           <Table>
             <TableHeader>
