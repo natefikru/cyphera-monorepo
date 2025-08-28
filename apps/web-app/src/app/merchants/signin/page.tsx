@@ -25,7 +25,7 @@ import { logger } from '@/lib/core/logger/logger-utils';
 const SIGNIN_STEPS = [
   { id: 'connect', label: 'Signing In', description: 'Connecting to Web3Auth' },
   { id: 'authenticate', label: 'Authenticate', description: 'Verifying your identity' },
-  { id: 'setup', label: 'Setup Account', description: 'Setting up your merchant account' },
+  { id: 'setup', label: 'Signing In', description: 'Signing in to your merchant account' },
   { id: 'complete', label: 'Complete', description: 'Redirecting to dashboard' },
 ];
 
